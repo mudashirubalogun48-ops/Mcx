@@ -53,10 +53,13 @@
     if (step === 1) {
       if (!/^[A-Za-z0-9_.-]{3,20}$/.test(data.username)) return err(data.username.length < 3 ? 'Username is too short. Use at least 3 characters.' : data.username.length > 20 ? 'Username is too long. Use 20 characters or fewer.' : 'Remove symbols like @ # $ or emoji. Letters, numbers, dot, dash and underscore only.');
       if (data.password.length < 6) return err('Password must be at least 6 characters.');
+      if (!(await M.usernameFree(data.username))) return err('That username is taken. Try another.');
     }
     if (step === 3) {
       if (!data.courses.length) return err('Pick at least one course.');
-      await M.signup({ username: data.username, school: M.cfg.SCHOOL, dept: 'Biochemistry', level: data.level, sem: data.sem, courses: data.courses }, data.password);
+      var nb = document.getElementById('next'); nb.disabled = true; nb.textContent = 'Creating...';
+      var r = await M.signup({ username: data.username, school: M.cfg.SCHOOL, dept: 'Biochemistry', level: data.level, sem: data.sem, courses: data.courses }, data.password);
+      if (!r.ok) { nb.disabled = false; nb.textContent = 'Create account'; return err(r.msg); }
       return M.go('home.html');
     }
     step++; render();

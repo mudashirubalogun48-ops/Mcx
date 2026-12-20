@@ -28,7 +28,7 @@
     var att = { mode: 'Race', pct: pct, correct: correct, total: items.length, ts: Date.now(), secs: secs, pts: R.pts, streak: R.best };
     (S.attempts[R.course] = S.attempts[R.course] || []).push(att);
     S.last = { mode: 'Race', course: R.course, topic: R.topic, items: items, pct: pct, correct: correct, total: items.length, secs: secs, pts: R.pts, streak: R.best, topics: tp, n: S.attempts[R.course].length, prevBest: (S.attempts[R.course].slice(0, -1).map(function (a) { return a.pct; }).sort(function (a, b) { return b - a; })[0]) };
-    R.done = true; S.race = null; M.save(); M.go('result.html');
+    R.done = true; S.race = null; M.save(); M.saveAttempt(R.course, att).then(function () { M.go('result.html'); });
   }
 
   function lockQ(pick) {

@@ -1,6 +1,6 @@
 (function () {
   var M = window.MCX, S = M.state, q = new URLSearchParams(location.search), code = q.get('c') || 'BCH201', c = M.course(code), tab = q.get('tab') || 'questions';
-  var bank = M.bank(code), total = bank.length, pool = M.pool(code).length, full = M.access(code) === 'full', best = M.best(code);
+  var total = M.total(code), pool = M.pool(code).length, full = M.access(code) === 'full', best = M.best(code);
   var at = (S.attempts[code] || []).slice().reverse();
   var practised = at.reduce(function (n, a) { return Math.max(n, a.total); }, 0);
   var mastery = at.length ? Math.round(at.slice(0, 5).reduce(function (s, a) { return s + a.pct; }, 0) / Math.min(5, at.length)) : 0;

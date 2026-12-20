@@ -31,8 +31,9 @@
       window.open(wa(p.msg + (p.n === 'Single course' ? '' : '') + '\nUsername: ' + ((S.user || {}).username || '')), '_blank');
     };
   });
-  M.$('#redeem', main).onclick = function () {
-    var r = M.redeem(M.$('#code', main).value), m = M.$('#msg', main);
+  M.$('#redeem', main).onclick = async function () {
+    var m = M.$('#msg', main); m.hidden = false; m.className = 'text-label-sm text-muted'; m.textContent = 'Checking...';
+    var r = await M.redeem(M.$('#code', main).value);
     m.hidden = false; m.textContent = r.msg; m.className = 'text-label-sm ' + (r.ok ? 'text-success' : 'text-error');
     if (r.ok) { M.toast(r.msg); setTimeout(function () { location.reload(); }, 900); }
   };

@@ -1,4 +1,4 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyClassConnectX</title></head>
 <body data-page="index"><script>
-try{var s=JSON.parse(localStorage.getItem('mcx.v1')||'{}');location.replace(s.user&&s.session?'home.html':s.user?'login.html':'signup.html')}catch(e){location.replace('signup.html')}
+try{location.replace(localStorage.getItem('mcx.auth')?'home.html':(JSON.parse(localStorage.getItem('mcx.v1')||'{}').user?'login.html':'signup.html'))}catch(e){location.replace('login.html')}
 </script></body></html>

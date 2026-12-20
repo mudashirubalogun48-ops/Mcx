@@ -1,7 +1,7 @@
 (function () {
   var M = window.MCX, q = new URLSearchParams(location.search), mode = q.get('tab') === 'notes' ? 'notes' : 'practice';
   function row(c) {
-    var total = M.bank(c.code).length, best = M.best(c.code), pool = M.pool(c.code).length, full = M.access(c.code) === 'full';
+    var total = M.total(c.code), best = M.best(c.code), pool = M.pool(c.code).length, full = M.access(c.code) === 'full';
     var mats = M.MATERIALS.filter(function (m) { return m.course === c.code; }).length;
     var sub = mode === 'notes' ? (mats ? mats + ' note' + (mats > 1 ? 's' : '') + ' available' : 'Notes coming soon') : (total ? pool + ' question' + (pool === 1 ? '' : 's') + (best != null ? ' · best ' + best + '%' : '') : 'Question bank coming soon');
     return '<a href="course.html?c=' + c.code + (mode === 'notes' ? '&tab=notes' : '') + '" class="p-4 rounded-card bg-surface border ' + (!full && total > pool ? 'border-gold/40' : 'border-border') + ' flex items-center justify-between gap-3 hover:border-primary">' +

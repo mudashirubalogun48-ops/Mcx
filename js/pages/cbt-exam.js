@@ -22,7 +22,7 @@
     var prev = (S.attempts[E.course] || []).map(function (a) { return a.pct; }).sort(function (a, b) { return b - a; })[0];
     (S.attempts[E.course] = S.attempts[E.course] || []).push({ mode: 'Exam', pct: pct, correct: correct, total: items.length, ts: Date.now(), secs: secs, pts: correct * 10, streak: 0 });
     S.last = { mode: 'Exam', course: E.course, topic: E.topic, items: items, pct: pct, correct: correct, total: items.length, secs: secs, pts: correct * 10, streak: 0, topics: tp, n: S.attempts[E.course].length, prevBest: prev };
-    E.done = true; S.exam = null; M.save(); M.go('result.html');
+    var att = S.attempts[E.course][S.attempts[E.course].length - 1]; E.done = true; S.exam = null; M.save(); M.saveAttempt(E.course, att).then(function () { M.go('result.html'); });
   }
   function submitSheet(timeUp) {
     var un = E.qs.filter(function (r) { return r.pick == null; }).length;
@@ -51,7 +51,7 @@
         '<button type="button" id="sub" class="min-h-[52px] rounded-full bg-coral text-on-accent font-label">Submit</button><button type="button" id="next" ' + (last ? 'disabled' : '') + ' class="min-h-[52px] rounded-full bg-primary text-on-primary font-label disabled:opacity-40">Next</button></footer>' });
     var bk = M.$('header a[aria-label=Back]'); if (bk) bk.onclick = function (e) { e.preventDefault(); M.confirm('Leave exam?', 'Your timer keeps running. You can resume from Courses until time is up.', 'Leave').then(function (y) { if (y) M.go('courses.html'); }); };
     M.$$('[data-i]', main).forEach(function (b) { b.onclick = function () { r.pick = +b.getAttribute('data-i'); M.save(); paint(); }; });
-    M.$('#bm').onclick = function () { var k = E.course + ':' + q.id; if (S.bm[k]) delete S.bm[k]; else S.bm[k] = 1; M.save(); paint(); };
+    M.$('#bm').onclick = function () { M.setBm(E.course, q.id, !S.bm[E.course + ':' + q.id]); paint(); };
     M.$('#flag').onclick = function () { r.flag = !r.flag; M.save(); paint(); };
     M.$('#nav').onclick = navSheet; M.$('#sub').onclick = function () { submitSheet(); };
     M.$('#prev').onclick = function () { E.cur--; M.save(); paint(); }; M.$('#next').onclick = function () { E.cur++; M.save(); paint(); };

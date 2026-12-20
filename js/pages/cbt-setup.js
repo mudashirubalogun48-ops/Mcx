@@ -9,7 +9,7 @@
   function render() {
     var n = poolSize(), opts = counts(n);
     if (opts.indexOf(s.count) < 0) s.count = opts.indexOf(20) >= 0 ? 20 : opts[opts.length - 1];
-    var c = M.course(s.course), topics = M.topics(s.course), full = M.access(s.course) === 'full', total = M.bank(s.course).length;
+    var c = M.course(s.course), topics = M.topics(s.course), full = M.access(s.course) === 'full', total = M.total(s.course);
     var pill = function (on, attrs, label) { return '<button type="button" ' + attrs + ' class="min-h-[44px] rounded-full font-label text-label-lg tabular-nums ' + (on ? 'bg-primary text-on-primary' : 'bg-surface-raised border border-border text-muted') + '">' + label + '</button>'; };
     var tp = '<button type="button" data-topic="" class="min-h-[40px] px-4 py-2 rounded-full font-label text-label-sm ' + (!s.topic ? 'bg-primary text-on-primary' : 'bg-surface-raised border border-border text-muted') + '">Whole course</button>' +
       Object.keys(topics).map(function (t) { return '<button type="button" data-topic="' + M.esc(t) + '" class="min-h-[40px] px-4 py-2 rounded-full font-label text-label-sm ' + (s.topic === t ? 'bg-primary text-on-primary' : 'bg-surface-raised border border-border text-muted') + '">' + M.esc(t) + '</button>'; }).join('');

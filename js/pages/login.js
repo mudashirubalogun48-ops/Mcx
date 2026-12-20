@@ -1,7 +1,7 @@
 (function () {
   var M = window.MCX;
   var inputCls = 'min-h-[48px] w-full px-4 rounded-md bg-surface-raised border border-border text-body-md text-on-surface placeholder:text-muted focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none';
-  var u = (M.state.user && M.state.user.username) || '';
+  var u = '';
   document.getElementById('app').innerHTML =
     '<div class="max-w-[390px] mx-auto min-h-screen bg-gradient-to-b from-surface via-background to-background flex flex-col justify-between px-page-margin py-gutter-lg">' +
     '<header class="flex flex-col items-center text-center gap-3 pt-10"><img src="assets/logo-96.png" width="96" height="96" alt="mcx logo" class="rounded-[28px] shadow-[0_12px_32px_-4px_rgba(124,77,255,0.5)]">' +
@@ -15,8 +15,9 @@
     '<footer class="text-center text-body-md text-muted pt-6">New to MCX? <a href="signup.html" class="text-primary-soft underline">Create account</a></footer></div>';
   document.getElementById('eye').onclick = function () { var p = document.getElementById('p'); p.type = p.type === 'password' ? 'text' : 'password'; };
   async function go() {
+    var gb = document.getElementById('go'); gb.disabled = true; gb.textContent = 'Logging in...';
     var r = await M.login(document.getElementById('u').value, document.getElementById('p').value);
-    if (r.ok) M.go('home.html'); else document.getElementById('err').textContent = r.msg;
+    if (r.ok) M.go('home.html'); else { gb.disabled = false; gb.textContent = 'Log in'; document.getElementById('err').textContent = r.msg; }
   }
   document.getElementById('go').onclick = go;
   document.getElementById('p').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });

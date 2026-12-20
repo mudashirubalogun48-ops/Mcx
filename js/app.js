@@ -49,7 +49,6 @@
     attempts: {}, last: null, race: null, cfg: null,
     theme: 'dark', downloads: [], liked: {}, notifRead: false, alarm: '10m',
     helper: { day: '', count: 0 }, cgpa: { grades: {}, units: {}, past: [], extra: [], saved: null },
-    codes: [{ code: 'MCX-DEMO-2026', type: 'personal', scope: 'all', plan: 'Semester pass', maxDevices: 3, seats: 1, status: 'active', devices: [], created: Date.now() }],
     customQ: {}, bm: {}, deviceId: ''
   };
 
@@ -127,40 +126,101 @@
     var extra = (state.customQ[code] || []);
     return base.concat(extra);
   };
+  MCX.total = function (code) { return Math.max((MCX.counts || {})[code] || 0, MCX.bank(code).length); };
   MCX.access = function (code) { return (state.unlocked.all || state.unlocked.courses.indexOf(code) >= 0) ? 'full' : 'free'; };
   MCX.pool = function (code) { var b = MCX.bank(code); return MCX.access(code) === 'full' ? b : b.filter(function (q) { return q.free; }); };
   MCX.topics = function (code) { var m = {}; MCX.pool(code).forEach(function (q) { m[q.t] = (m[q.t] || 0) + 1; }); return m; };
   MCX.best = function (code) { var a = state.attempts[code] || []; return a.length ? Math.max.apply(null, a.map(function (x) { return x.pct; })) : null; };
 
-  /* [SUPABASE] replace with a call to the check-code Edge Function */
-  MCX.redeem = function (raw) {
-    var code = String(raw || '').trim().toUpperCase();
-    if (!code) return { ok: false, msg: 'Type your access code first.' };
-    var c = null; state.codes.forEach(function (x) { if (x.code === code) c = x; });
-    if (!c) return { ok: false, msg: 'That code is not valid. Check it and try again.' };
-    if (c.status === 'revoked') return { ok: false, msg: 'This code is no longer active.' };
-    var used = c.devices || [];
-    if (used.indexOf(state.deviceId) < 0) {
-      var max = c.type === 'class' ? c.seats : (c.maxDevices || 3);
-      if (used.length >= max) return { ok: false, msg: c.type === 'class' ? 'This class code has no seats left.' : 'This code is already used on the maximum number of devices.' };
-      used.push(state.deviceId);
-    }
-    c.devices = used;
-    if (c.scope === 'all') state.unlocked.all = true;
-    else if (state.unlocked.courses.indexOf(c.scope) < 0) state.unlocked.courses.push(c.scope);
-    save();
-    return { ok: true, msg: c.scope === 'all' ? 'Unlocked! Full question banks are open.' : 'Unlocked ' + c.scope + '!', code: c };
+  /* ---------- Supabase: accounts, data, access codes ---------- */
+  var sb = MCX.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'mcx.auth' } });
+  window.MCX_BANK = window.MCX_BANK || {};
+  var QKEY = 'mcx.qc', DEMO_EXAM = [5, 16, 12, 9, 20, 7];
+  MCX.email = function (u) { return MCX.normUser(u).toLowerCase() + '@myclassconnectx.com'; };
+  function friendly(e) {
+    var m = String(e && e.message || e || '');
+    if (/invalid login/i.test(m)) return 'Wrong username or password.';
+    if (/already registered|already been registered/i.test(m)) return 'That username is taken. Try another.';
+    if (/failed to fetch|network/i.test(m)) return 'No internet connection. Try again.';
+    return m || 'Something went wrong. Try again.';
+  }
+  MCX.usernameFree = async function (u) { var r = await sb.rpc('username_available', { p: u }); return r.data !== false; };
+  MCX.signup = async function (u, pw) {
+    if (!(await MCX.usernameFree(u.username))) return { ok: false, msg: 'That username is taken. Try another.' };
+    var r = await sb.auth.signUp({ email: MCX.email(u.username), password: pw, options: { data: { username: u.username, school: u.school, dept: u.dept, level: u.level, sem: u.sem, courses: u.courses } } });
+    if (r.error) return { ok: false, msg: friendly(r.error) };
+    if (!r.data.session) return { ok: false, msg: 'Sign-up needs "Confirm email" switched off in Supabase. Tell MCX support.' };
+    return { ok: true };
   };
-
-  /* ---------- accounts [SUPABASE: replace with Supabase Auth using username@mcx.local, no email sent] ---------- */
-  MCX.signup = async function (u, pw) { state.user = u; state.passHash = await MCX.sha(pw); state.registered = u.courses || state.registered; state.session = true; save(); };
   MCX.login = async function (name, pw) {
-    if (!state.user) return { ok: false, msg: 'No account on this phone yet. Create one first.' };
-    if (state.user.username.toLowerCase() !== MCX.normUser(name).toLowerCase()) return { ok: false, msg: 'Username not found on this phone.' };
-    if ((await MCX.sha(pw)) !== state.passHash) return { ok: false, msg: 'Wrong password.' };
-    state.session = true; save(); return { ok: true };
+    var r = await sb.auth.signInWithPassword({ email: MCX.email(name), password: pw });
+    return r.error ? { ok: false, msg: friendly(r.error) } : { ok: true };
   };
-  MCX.logout = function () { state.session = false; save(); location.href = 'login.html'; };
+  MCX.logout = async function () {
+    try { await sb.auth.signOut(); } catch (e) { /* offline */ }
+    state.user = null; state.session = false; state.attempts = {}; state.unlocked = { all: false, courses: [] }; state.bm = {}; state.race = null; state.exam = null; state.last = null;
+    try { localStorage.removeItem(QKEY); } catch (e) { } save(); location.href = 'login.html';
+  };
+  MCX.redeem = async function (raw) {
+    var code = String(raw || '').trim();
+    if (!code) return { ok: false, msg: 'Type your access code first.' };
+    var r = await sb.rpc('redeem_code', { p_code: code, p_device: state.deviceId });
+    if (r.error) return { ok: false, msg: friendly(r.error) };
+    if (r.data && r.data.ok) { try { localStorage.removeItem(QKEY); } catch (e) { } await hydrate(); }
+    return r.data || { ok: false, msg: 'Try again.' };
+  };
+  MCX.saveAttempt = async function (course, a) {
+    var row = { course: course, mode: a.mode || 'Exam', pct: a.pct, correct: a.correct, total: a.total, secs: a.secs || 0, pts: a.pts || 0, streak: a.streak || 0 };
+    try { var r = await sb.from('attempts').insert(row); if (r.error) throw r.error; }
+    catch (e) { (state.pend = state.pend || []).push(row); save(); }
+  };
+  MCX.setBm = function (course, qid, on) {
+    var k = course + ':' + qid; if (on) state.bm[k] = 1; else delete state.bm[k]; save();
+    (on ? sb.from('bookmarks').insert({ question_id: qid }) : sb.from('bookmarks').delete().eq('question_id', qid)).then(function () { }, function () { });
+  };
+  MCX.dropQCache = function () { try { localStorage.removeItem(QKEY); } catch (e) { } };
+
+  async function hydrate() {
+    var uid = (await sb.auth.getSession()).data.session.user.id;
+    if (state.pend && state.pend.length) { var pr = await sb.from('attempts').insert(state.pend); if (!pr.error) { state.pend = []; } }
+    var res = await Promise.all([sb.from('profiles').select('*').eq('id', uid).single(), sb.from('entitlements').select('scope'), sb.from('attempts').select('*').order('created_at', { ascending: true }), sb.from('bookmarks').select('question_id'), sb.from('courses').select('*').order('code'), sb.rpc('question_counts')]);
+    if (res[0].error) throw res[0].error;
+    var p = res[0].data;
+    state.user = { username: p.username, school: p.school, dept: p.dept, level: p.level, sem: p.sem, courses: p.courses, role: p.role };
+    MCX.uid = uid; MCX.counts = {}; (res[5].data || []).forEach(function (r) { MCX.counts[r.course] = +r.total; });
+    COURSES.length = 0; (res[4].data || []).forEach(function (c, i) { COURSES.push({ code: c.code, title: c.title, units: c.units, exam: DEMO_EXAM[i % DEMO_EXAM.length] }); });
+    state.registered = (p.courses && p.courses.length) ? p.courses : COURSES.map(function (c) { return c.code; });
+    var ents = (res[1].data || []).map(function (e) { return e.scope; });
+    state.unlocked = { all: ents.indexOf('all') >= 0, courses: ents.filter(function (e) { return e !== 'all'; }) };
+    state.attempts = {};
+    (res[2].data || []).forEach(function (a) { (state.attempts[a.course] = state.attempts[a.course] || []).push({ mode: a.mode, pct: a.pct, correct: a.correct, total: a.total, ts: Date.parse(a.created_at), secs: a.secs, pts: a.pts, streak: a.streak }); });
+    // questions: cached for 2 hours so weak data is not wasted
+    var sig = uid + '|' + ents.sort().join(','), rows = null;
+    try { var c = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (c && c.sig === sig && Date.now() - c.ts < 7200000) rows = c.rows; } catch (e) { }
+    if (!rows) {
+      var qr = await sb.from('questions').select('id,course,topic,q,o,a,e,d,free').limit(5000);
+      if (qr.error) throw qr.error; rows = qr.data;
+      try { localStorage.setItem(QKEY, JSON.stringify({ sig: sig, ts: Date.now(), rows: rows })); } catch (e) { }
+    }
+    var bank = {}, cmap = {};
+    rows.forEach(function (r) { cmap[r.id] = r.course; (bank[r.course] = bank[r.course] || []).push([r.id, r.q, r.o, r.a, r.e, r.topic, r.d, r.free]); });
+    window.MCX_BANK = bank;
+    state.bm = {}; (res[3].data || []).forEach(function (b) { if (cmap[b.question_id]) state.bm[cmap[b.question_id] + ':' + b.question_id] = 1; });
+    state.session = true; save();
+  }
+
+  var pageName = document.body.getAttribute('data-page') || '';
+  MCX.ready = (async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) {
+      state.session = false; save();
+      if (['login', 'signup', 'index', 'admin'].indexOf(pageName) < 0) { location.replace('login.html'); await new Promise(function () { }); }
+      return;
+    }
+    if (['login', 'signup'].indexOf(pageName) >= 0) { location.replace('home.html'); await new Promise(function () { }); }
+    try { await hydrate(); } catch (e) { if (!state.user) { MCX.bootError = e; } }
+  })();
+  MCX.load = function (src) { MCX.ready.then(function () { var s = document.createElement('script'); s.src = src; document.body.appendChild(s); }); };
 
   /* ---------- layout (Stitch design: gradient header + floating pill nav) ---------- */
   var NAV = [
@@ -208,8 +268,4 @@
     return document.getElementById('main');
   };
 
-  /* ---------- guard + service worker ---------- */
-  var page = document.body.getAttribute('data-page') || '';
-  var open = ['login', 'signup', 'index', 'admin'];
-  if (open.indexOf(page) < 0 && !(state.user && state.session)) { location.replace(state.user ? 'login.html' : 'signup.html'); }
 })();

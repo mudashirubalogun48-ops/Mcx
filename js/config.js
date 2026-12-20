@@ -6,5 +6,6 @@ window.MCX_CONFIG = {
   SCHOOL: "Kwara State University, Malete",
   FREE_AI_PER_DAY: 10,
   PAID_AI_PER_DAY: 50,
-  ADMIN_PASSPHRASE:"Ayoola@MCX-2026" // demo only: real admin login comes with the Supabase back end
+  SUPABASE_URL: "https://eueihapwwidqqeklrxrc.supabase.co",
+  SUPABASE_KEY: "sb_publishable_L7sYV7L5eEpoDg-zNjPMXw_0NQPE5Sm" // publishable key: safe to be public, data is protected by database rules
 };

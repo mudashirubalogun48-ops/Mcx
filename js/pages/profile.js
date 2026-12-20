@@ -30,6 +30,6 @@
     M.sheet({ title: 'User Profile', body: '<label class="flex flex-col gap-1"><span class="text-label-sm text-muted">Level</span><select id="e-lv" class="' + f + '">' + ['100', '200', '300', '400', '500'].map(function (l) { return '<option' + (l === (u.level || '200') ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></label>' +
       '<label class="flex flex-col gap-1"><span class="text-label-sm text-muted">Semester</span><select id="e-sm" class="' + f + '"><option' + (u.sem === '2nd' ? '' : ' selected') + '>1st</option><option' + (u.sem === '2nd' ? ' selected' : '') + '>2nd</option></select></label>' +
       '<button type="button" id="e-save" class="min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg">Save</button>',
-      onMount: function (w, api) { M.$('#e-save', w).onclick = function () { u.level = M.$('#e-lv', w).value; u.sem = M.$('#e-sm', w).value; M.save(); location.reload(); }; } });
+      onMount: function (w, api) { M.$('#e-save', w).onclick = async function () { var lv = M.$('#e-lv', w).value, sm = M.$('#e-sm', w).value; var r = await M.sb.from('profiles').update({ level: lv, sem: sm }).eq('id', M.uid); if (r.error) return M.toast('Could not save. Check your internet.', 'error'); u.level = lv; u.sem = sm; M.save(); location.reload(); }; } });
   };
 })();
