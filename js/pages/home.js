@@ -19,8 +19,7 @@
       '<div><a href="courses.html" class="inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full bg-surface text-on-surface font-label text-label-sm">Start practice' + M.ic('arrow_forward', 'text-[18px]') + '</a></div>') +
     slide(plain, 'menu_book', 'text-primary', 'Quick revision', 'text-primary', 'Study notes', 'text-on-surface', 'Concise PDFs for low-data reading.') +
     slide(plain, 'timer', 'text-coral', next.exam + ' days to exam', 'text-coral', 'Exam countdown', 'text-on-surface', next.code + ' ' + M.esc(next.title) + ' is up next.') +
-    slide('bg-surface border border-gold/50', 'workspace_premium', 'text-gold', 'MCX Premium', 'text-gold', 'Unlock all questions', 'text-on-surface', 'Full past questions and AI explanations.') +
-    slide(plain, 'group_add', 'text-success', 'Referrals', 'text-success', 'Invite classmates', 'text-on-surface', 'Study together and climb your class ranks.');
+    slide('bg-surface border border-gold/50', 'workspace_premium', 'text-gold', 'MCX Premium', 'text-gold', 'Unlock all questions', 'text-on-surface', 'Full past questions and AI explanations.')
 
   var stat = function (l, v, ic, c) { return '<article class="shrink-0 w-[156px] p-4 rounded-card bg-surface border border-border flex flex-col gap-1"><header class="flex items-center justify-between gap-2"><span class="text-label-sm text-muted">' + l + '</span>' + M.ic(ic, 'text-[20px] ' + c) + '</header><p class="font-headline text-headline-lg text-on-surface tabular-nums">' + v + '</p></article>'; };
   var tile = function (href, ic, bg, bd, t, d) {
@@ -40,7 +39,7 @@
     title: 'Welcome, ' + first, sub: 'Keep going. Your exam is closer than you think.', active: 'home',
     right: M.bellBtn() + M.themeBtn(), mainClass: 'flex flex-col gap-6',
     main: '<section class="flex flex-col gap-3"><div id="track" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar">' + slides + '</div>' +
-      '<div id="dots" class="flex items-center justify-center gap-1">' + [0, 1, 2, 3, 4].map(function (i) { return '<span class="h-1.5 rounded-full ' + (i ? 'w-1.5 bg-border' : 'w-5 bg-primary') + '"></span>'; }).join('') + '</div></section>' +
+      '<div id="dots" class="flex items-center justify-center gap-1">' + [0, 1, 2, 3].map(function (i) { return '<span class="h-1.5 rounded-full ' + (i ? 'w-1.5 bg-border' : 'w-5 bg-primary') + '"></span>'; }).join('') + '</div></section>' +
       '<section><div class="flex gap-3 overflow-x-auto no-scrollbar">' + stat('CBT attempts', all.length, 'history_edu', 'text-primary') + stat('Courses done', done, 'library_books', 'text-sky') + stat('Questions done', qdone, 'check_circle', 'text-gold') + stat('Best score', best == null ? '—' : best + '%', 'trending_up', 'text-success') + '</div></section>' +
       '<section class="flex flex-col gap-3"><h2 class="font-headline text-title-md text-on-background">Study tools</h2><div class="grid grid-cols-2 gap-3 items-stretch">' +
       tile('courses.html', 'quiz', 'bg-gold', 'border-gold', 'Practice', 'Practise CBT questions') + tile('courses.html?tab=notes', 'menu_book', 'bg-primary', 'border-primary', 'Study', 'Read short notes') +

@@ -250,7 +250,7 @@
       '<div class="flex items-center gap-2 shrink-0">' + (o.right || '') + '</div></div></header>';
   };
   MCX.bottomNav = function (active) {
-    return '<nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-30"><div class="p-1 rounded-full bg-surface-raised border border-border shadow-lg grid grid-cols-5 items-center">' +
+    return '<nav aria-label="Primary navigation" style="bottom:calc(16px + env(safe-area-inset-bottom))" class="fixed left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-30"><div class="p-1 rounded-full bg-surface-raised border border-border shadow-lg grid grid-cols-5 items-center">' +
       NAV.map(function (n) {
         var on = n.id === active;
         return '<a href="' + n.href + '"' + (on ? ' aria-current="page"' : '') + ' class="min-h-[44px] py-1 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 ' + (on ? 'bg-primary text-on-primary' : 'text-muted hover:text-on-surface') + '">' + MCX.ic(n.ic, 'text-[22px]') + '<span class="text-label-sm">' + n.label + '</span></a>';
@@ -261,11 +261,38 @@
     var app = document.getElementById('app');
     var head = o.back !== undefined ? MCX.backHeader(o) : MCX.tabHeader(o);
     app.innerHTML = '<div class="max-w-[390px] mx-auto min-h-screen bg-background flex flex-col relative overflow-x-hidden">' + head +
-      '<main id="main" class="flex-1 px-5 pb-6 ' + (o.active ? 'pb-28 ' : '') + (o.mainClass || 'flex flex-col gap-5') + '">' + (o.main || '') + '</main>' +
+      '<main id="main" style="' + (o.active ? 'padding-bottom:calc(128px + env(safe-area-inset-bottom))' : '') + '" class="flex-1 px-5 pb-6 ' + (o.mainClass || 'flex flex-col gap-5') + '">' + (o.main || '') + '</main>' +
       (o.footer || '') + (o.active ? MCX.bottomNav(o.active) : '') + '</div>';
     var t = document.getElementById('theme-toggle');
     if (t) t.onclick = function () { state.theme = state.theme === 'light' ? 'dark' : 'light'; save(); MCX.applyTheme(); t.innerHTML = MCX.ic(state.theme === 'light' ? 'dark_mode' : 'light_mode', 'text-[24px]'); };
     return document.getElementById('main');
   };
 
+
+  /* ---------- install to phone (PWA) ---------- */
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); }); }
+  var deferred = null, IKEY = 'mcx.install';
+  function installed() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || localStorage.getItem(IKEY) === 'done'; }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; showInstall(); });
+  window.addEventListener('appinstalled', function () { try { localStorage.setItem(IKEY, 'done'); } catch (e) { } var b = document.getElementById('install-bar'); if (b) b.remove(); });
+  function showInstall() {
+    try {
+      var skip = ['cbt-race', 'cbt-exam', 'admin'].indexOf(pageName) >= 0;
+      var snooze = +localStorage.getItem('mcx.install.snooze') || 0;
+      if (skip || installed() || Date.now() < snooze || document.getElementById('install-bar')) return;
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (!deferred && !ios) return;
+      var b = document.createElement('div'); b.id = 'install-bar';
+      b.style.cssText = 'bottom:calc(100px + env(safe-area-inset-bottom))';
+      b.className = 'fixed left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-[60] p-3 rounded-card bg-surface-raised border border-primary/50 shadow-lg flex items-center gap-3';
+      b.innerHTML = MCX.logoMark(40) + '<div class="flex-1 min-w-0"><p class="font-label text-label-lg text-on-surface">Install MCX on your phone</p><p class="text-label-sm text-muted">' + (deferred ? 'Opens like an app and loads faster.' : 'Tap Share, then Add to Home Screen.') + '</p></div>' +
+        (deferred ? '<button type="button" id="inst-go" class="min-h-[40px] px-4 rounded-full bg-primary text-on-primary font-label text-label-sm">Install</button>' : '') +
+        '<button type="button" id="inst-x" aria-label="Not now" class="w-9 h-9 rounded-full text-muted flex items-center justify-center shrink-0">' + MCX.ic('close', 'text-[20px]') + '</button>';
+      document.body.appendChild(b);
+      document.getElementById('inst-x').onclick = function () { try { localStorage.setItem('mcx.install.snooze', String(Date.now() + 86400000)); } catch (e) { } b.remove(); };
+      var go = document.getElementById('inst-go');
+      if (go) go.onclick = function () { deferred.prompt(); deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') { try { localStorage.setItem(IKEY, 'done'); } catch (e) { } } deferred = null; b.remove(); }); };
+    } catch (e) { /* never block the app */ }
+  }
+  MCX.ready.then(function () { setTimeout(showInstall, 1500); });
 })();
