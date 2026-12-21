@@ -136,7 +136,7 @@
   var sb = MCX.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'mcx.auth' } });
   window.MCX_BANK = window.MCX_BANK || {};
   var QKEY = 'mcx.qc', DEMO_EXAM = [5, 16, 12, 9, 20, 7];
-  MCX.email = function (u) { return MCX.normUser(u).toLowerCase() + '@myclassconnectx.com'; };
+  MCX.email = function (u) { var b = String(CFG.AUTH_EMAIL_BASE).split('@'); return b[0] + '+' + MCX.normUser(u).toLowerCase() + '@' + b[1]; };
   function friendly(e) {
     var m = String(e && e.message || e || '');
     if (/invalid login/i.test(m)) return 'Wrong username or password.';
