@@ -195,7 +195,7 @@
     MCX.notes = res[6].data || [];
     MCX.uid = uid; MCX.counts = {}; (res[5].data || []).forEach(function (r) { MCX.counts[r.course] = +r.total; });
     COURSES.length = 0; (res[4].data || []).forEach(function (c, i) { COURSES.push({ code: c.code, title: c.title, units: c.units, exam: DEMO_EXAM[i % DEMO_EXAM.length] }); });
-    state.registered = (p.courses && p.courses.length) ? p.courses : COURSES.map(function (c) { return c.code; });
+    state.registered = COURSES.map(function (c) { return c.code; });
     var ents = (res[1].data || []).map(function (e) { return e.scope; });
     state.unlocked = { all: ents.indexOf('all') >= 0, courses: ents.filter(function (e) { return e !== 'all'; }) };
     state.attempts = {};
