@@ -1,5 +1,5 @@
 /* MCX service worker: keeps the app shell available offline. Online, it always tries the network first so updates show up. */
-var CACHE = 'mcx-shell-v1';
+var CACHE = 'mcx-shell-v2';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
