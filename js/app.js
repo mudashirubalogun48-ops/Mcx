@@ -178,15 +178,21 @@
     var k = course + ':' + qid; if (on) state.bm[k] = 1; else delete state.bm[k]; save();
     (on ? sb.from('bookmarks').insert({ question_id: qid }) : sb.from('bookmarks').delete().eq('question_id', qid)).then(function () { }, function () { });
   };
+  MCX.openNote = async function (n) {
+    var r = await sb.storage.from('notes').createSignedUrl(n.path, 3600, { download: n.title.replace(/[^\w .-]/g, '') + '.pdf' });
+    if (r.error) { MCX.toast('Unlock this course to download its notes.', 'error'); return; }
+    window.open(r.data.signedUrl, '_blank');
+  };
   MCX.dropQCache = function () { try { localStorage.removeItem(QKEY); } catch (e) { } };
 
   async function hydrate() {
     var uid = (await sb.auth.getSession()).data.session.user.id;
     if (state.pend && state.pend.length) { var pr = await sb.from('attempts').insert(state.pend); if (!pr.error) { state.pend = []; } }
-    var res = await Promise.all([sb.from('profiles').select('*').eq('id', uid).single(), sb.from('entitlements').select('scope'), sb.from('attempts').select('*').order('created_at', { ascending: true }), sb.from('bookmarks').select('question_id'), sb.from('courses').select('*').order('code'), sb.rpc('question_counts')]);
+    var res = await Promise.all([sb.from('profiles').select('*').eq('id', uid).single(), sb.from('entitlements').select('scope'), sb.from('attempts').select('*').order('created_at', { ascending: true }), sb.from('bookmarks').select('question_id'), sb.from('courses').select('*').order('code'), sb.rpc('question_counts'), sb.from('notes').select('*').order('created_at')]);
     if (res[0].error) throw res[0].error;
     var p = res[0].data;
     state.user = { username: p.username, school: p.school, dept: p.dept, level: p.level, sem: p.sem, courses: p.courses, role: p.role };
+    MCX.notes = res[6].data || [];
     MCX.uid = uid; MCX.counts = {}; (res[5].data || []).forEach(function (r) { MCX.counts[r.course] = +r.total; });
     COURSES.length = 0; (res[4].data || []).forEach(function (c, i) { COURSES.push({ code: c.code, title: c.title, units: c.units, exam: DEMO_EXAM[i % DEMO_EXAM.length] }); });
     state.registered = (p.courses && p.courses.length) ? p.courses : COURSES.map(function (c) { return c.code; });

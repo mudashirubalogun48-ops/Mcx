@@ -6,8 +6,8 @@
   function msg(t) { return shell('<div class="max-w-[360px] mx-auto w-full mt-24 bg-surface border border-border rounded-card p-6 flex flex-col gap-4"><h1 class="font-headline text-headline-md text-on-surface">MCX Admin</h1><p class="text-body-md text-muted">' + t + '</p><a href="login.html" class="' + btn + ' inline-flex items-center justify-center">Log in</a></div>'); }
   function code(prefix) { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += a[M.rand(a.length)]; return 'MCX-' + prefix + '-' + s; }
   async function dash() {
-    var R = await Promise.all([sb.from('questions').select('id', { count: 'exact', head: true }), sb.from('attempts').select('id', { count: 'exact', head: true }), sb.from('profiles').select('id', { count: 'exact', head: true }), sb.from('access_codes').select('*').order('created_at', { ascending: false }), sb.from('code_uses').select('code,user_id,device_id'), sb.from('courses').select('code,title').order('code')]);
-    var codes = R[3].data || [], uses = R[4].data || [], courses = R[5].data || [];
+    var R = await Promise.all([sb.from('questions').select('id', { count: 'exact', head: true }), sb.from('attempts').select('id', { count: 'exact', head: true }), sb.from('profiles').select('id', { count: 'exact', head: true }), sb.from('access_codes').select('*').order('created_at', { ascending: false }), sb.from('code_uses').select('code,user_id,device_id'), sb.from('courses').select('code,title').order('code'), sb.from('notes').select('*').order('created_at', { ascending: false })]);
+    var codes = R[3].data || [], uses = R[4].data || [], courses = R[5].data || [], notes = R[6].data || [];
     var st = function (l, v) { return '<div class="bg-surface border border-border rounded-card p-4"><div class="text-label-sm text-muted">' + l + '</div><div class="font-headline text-headline-md text-on-surface tabular-nums">' + v + '</div></div>'; };
     var opts = courses.map(function (c) { return '<option value="' + c.code + '">' + c.code + '</option>'; }).join('');
     var rows = codes.map(function (c) {
@@ -19,14 +19,30 @@
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Generate access code</h2><div class="grid grid-cols-2 gap-3 sm:grid-cols-4">' +
       '<select id="gt" class="' + inp + '"><option value="personal">Personal</option><option value="class">Class</option></select><select id="gs" class="' + inp + '"><option value="all">All courses</option>' + opts + '</select><input id="gn" type="number" min="1" value="1" class="' + inp + '" placeholder="Seats (class)"><button id="gen" class="' + btn + '">Generate</button></div><p id="gout" class="text-body-md text-success font-mono"></p></section>' +
       '<section class="bg-surface border border-border rounded-card p-4 overflow-x-auto"><h2 class="font-title text-title-md text-on-surface pb-2">Codes</h2><table class="w-full text-body-md"><thead class="text-label-sm text-muted text-left"><tr><th>Code</th><th>Type</th><th>Scope</th><th>Used</th><th>Status</th><th></th></tr></thead><tbody>' + (rows || '<tr><td class="py-3 text-muted" colspan="6">No codes yet.</td></tr>') + '</tbody></table></section>' +
+      '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Upload notes (PDF)</h2><div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><select id="nc" class="' + inp + '">' + opts + '</select><input id="nt" class="' + inp + '" placeholder="Title, e.g. Carbohydrates"></div>' +
+      '<label class="flex items-center gap-2 text-body-md text-on-surface"><input id="nf" type="checkbox"> Free for everyone</label><input id="np" type="file" accept="application/pdf,.pdf,*/*" class="text-label-sm text-muted"><button id="nup" class="' + btn + '">Upload PDF</button><p id="nout" class="text-body-md"></p>' +
+      (notes.length ? '<table class="w-full text-body-md"><tbody>' + notes.map(function (n) { return '<tr class="border-t border-border"><td class="py-2 text-on-surface">' + M.esc(n.title) + '</td><td class="text-muted">' + n.course + '</td><td class="text-muted">' + (n.free ? 'Free' : 'Paid') + '</td><td class="text-right"><button data-dn="' + n.id + '|' + n.path + '" class="text-label-sm text-error underline">Delete</button></td></tr>'; }).join('') + '</tbody></table>' : '') + '</section>' +
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Bulk add questions (JSON)</h2><select id="ic" class="' + inp + '">' + opts + '</select>' +
-      '<textarea id="ij" rows="8" class="' + inp + ' font-mono" placeholder=\'[{"q":"Question?","o":["A","B","C","D"],"a":1,"e":"Why","t":"Topic","d":"Medium","free":false}]\'></textarea><div class="flex items-center gap-3"><input id="if" type="file" accept=".json" class="text-label-sm text-muted"><button id="imp" class="' + btn + '">Import</button></div><p id="iout" class="text-body-md"></p></section>');
+      '<textarea id="ij" rows="8" class="' + inp + ' font-mono" placeholder=\'[{"q":"Question?","o":["A","B","C","D"],"a":1,"e":"Why","t":"Topic","d":"Medium","free":false}]\'></textarea><div class="flex items-center gap-3"><input id="if" type="file" accept=".json,application/json,text/plain,*/*" class="text-label-sm text-muted"><button id="imp" class="' + btn + '">Import</button></div><p id="iout" class="text-body-md"></p></section>');
     M.$('#gen').onclick = async function () {
       var t = M.$('#gt').value, sc = M.$('#gs').value, n = Math.max(1, +M.$('#gn').value || 1), c = code(t === 'class' ? 'CLS' : sc === 'all' ? 'SEM' : 'CRS');
       var r = await sb.from('access_codes').insert({ code: c, type: t, scope: sc, plan: sc === 'all' ? 'Semester pass' : 'Single course', max_devices: 3, seats: t === 'class' ? n : 1 });
       if (r.error) return alert(r.error.message); await dash(); M.$('#gout').textContent = 'New code: ' + c;
     };
     M.$$('[data-rv]').forEach(function (b) { b.onclick = async function () { var p = b.getAttribute('data-rv').split('|'); await sb.from('access_codes').update({ status: p[1] === 'active' ? 'revoked' : 'active' }).eq('code', p[0]); dash(); }; });
+    M.$('#nup').onclick = async function () {
+      var o = M.$('#nout'), f = M.$('#np').files[0], t = M.$('#nt').value.trim(), c = M.$('#nc').value;
+      if (!f || !t) { o.className = 'text-body-md text-error'; o.textContent = 'Pick a PDF and type a title.'; return; }
+      if (!/pdf$/i.test(f.name) && f.type !== 'application/pdf') { o.className = 'text-body-md text-error'; o.textContent = 'That file is not a PDF.'; return; }
+      o.className = 'text-body-md text-muted'; o.textContent = 'Uploading ' + Math.round(f.size / 1024) + ' KB...';
+      var path = c + '/' + Date.now().toString(36) + '-' + t.replace(/[^\w-]+/g, '_').slice(0, 40) + '.pdf';
+      var up = await sb.storage.from('notes').upload(path, f, { contentType: 'application/pdf' });
+      if (up.error) { o.className = 'text-body-md text-error'; o.textContent = up.error.message; return; }
+      var ins = await sb.from('notes').insert({ course: c, title: t, path: path, size_kb: Math.round(f.size / 1024), free: M.$('#nf').checked });
+      if (ins.error) { o.className = 'text-body-md text-error'; o.textContent = ins.error.message; return; }
+      await dash(); M.$('#nout').className = 'text-body-md text-success'; M.$('#nout').textContent = 'Uploaded: ' + t;
+    };
+    M.$$('[data-dn]').forEach(function (b) { b.onclick = async function () { var p = b.getAttribute('data-dn').split('|'); if (!confirm('Delete this note?')) return; await sb.storage.from('notes').remove([p[1]]); await sb.from('notes').delete().eq('id', p[0]); dash(); }; });
     M.$('#if').onchange = function (e) { var f = e.target.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { M.$('#ij').value = rd.result; }; rd.readAsText(f); };
     M.$('#imp').onclick = async function () {
       var o = M.$('#iout'), cc = M.$('#ic').value;

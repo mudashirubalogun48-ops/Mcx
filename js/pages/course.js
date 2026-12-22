@@ -7,10 +7,11 @@
   var card = 'p-4 rounded-card bg-surface border border-border flex items-center justify-between gap-3';
   function panel() {
     if (tab === 'notes') {
-      var m = M.MATERIALS.filter(function (x) { return x.course === code; });
-      return m.length ? m.map(function (x) {
-        return '<article class="' + card + '"><div class="flex items-center gap-3 min-w-0"><span class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-md bg-primary/15 text-primary">' + M.ic('picture_as_pdf', 'text-[22px]') + '</span><div class="min-w-0"><h2 class="font-headline text-title-md text-on-surface truncate">' + M.esc(x.title) + '</h2><p class="text-label-sm text-muted">' + x.fmt.toUpperCase() + ' · ' + x.size + '</p></div></div>' +
-          (x.file ? '<a href="' + x.file + '" download aria-label="Download" class="w-11 h-11 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center">' + M.ic('download', 'text-[22px]') + '</a>' : '<span class="text-label-sm text-muted shrink-0">Demo</span>') + '</article>';
+      var m = (M.notes || []).filter(function (x) { return x.course === code; });
+      return m.length ? m.map(function (x, i) {
+        var can = x.free || full;
+        return '<article class="' + card + '"><div class="flex items-center gap-3 min-w-0"><span class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-md bg-primary/15 text-primary">' + M.ic('picture_as_pdf', 'text-[22px]') + '</span><div class="min-w-0"><h2 class="font-headline text-title-md text-on-surface truncate">' + M.esc(x.title) + '</h2><p class="text-label-sm text-muted">PDF · ' + (x.size_kb >= 1024 ? (x.size_kb / 1024).toFixed(1) + ' MB' : x.size_kb + ' KB') + (x.free ? ' · Free' : '') + '</p></div></div>' +
+          (can ? '<button type="button" data-note="' + i + '" aria-label="Download" class="w-11 h-11 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center">' + M.ic('download', 'text-[22px]') + '</button>' : '<a href="premium.html" aria-label="Locked" class="w-11 h-11 shrink-0 rounded-full bg-gold text-on-accent flex items-center justify-center">' + M.ic('lock', 'text-[22px]') + '</a>') + '</article>';
       }).join('') : '<p class="text-body-md text-muted text-center py-6">Notes for this course are coming soon.</p>';
     }
     if (tab === 'attempts') {
@@ -33,6 +34,8 @@
         '<a href="cbt-setup.html?course=' + code + '" class="min-h-[48px] rounded-full bg-gradient-to-r from-primary to-primary-deep text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2">' + M.ic('play_arrow', 'text-[20px]') + 'Start CBT practice</a></article>' +
         (!full && total > pool ? '<div class="p-4 rounded-card bg-surface border border-gold/60 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><span class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-md bg-gold text-on-accent">' + M.ic('lock_open', 'text-[22px]') + '</span><div class="min-w-0"><p class="font-label text-label-lg text-on-surface">' + pool + ' free questions</p><p class="text-label-sm text-muted truncate">Unlock all ' + total + ' past questions</p></div></div><a href="premium.html" class="shrink-0 min-h-[44px] px-4 rounded-full bg-gold text-on-accent font-label text-label-sm inline-flex items-center">Unlock</a></div>' : '') +
         '<section class="flex flex-col gap-4"><div role="tablist" class="p-1 rounded-full bg-surface border border-border grid grid-cols-3 gap-1">' + seg('notes', 'Notes') + seg('questions', 'Questions') + seg('attempts', 'Past attempts') + '</div><div class="flex flex-col gap-3">' + panel() + '</div></section>' });
+    var cn = (M.notes || []).filter(function (x) { return x.course === code; });
+    M.$$('[data-note]', main).forEach(function (b) { b.onclick = function () { M.openNote(cn[+b.getAttribute('data-note')]); }; });
     M.$$('[data-t]', main).forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-t'); render(); }; });
   }
   render();
