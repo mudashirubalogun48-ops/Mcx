@@ -1,5 +1,5 @@
 (function () {
-  var M = window.MCX, step = 1, data = { username: '', password: '', level: '200', sem: '1st', courses: M.state.registered.slice() };
+  var M = window.MCX, step = 1, data = { username: '', password: '', level: '200', sem: '1st', courses: [] }, LIST = M.COURSES.slice();
   var inputCls = 'min-h-[48px] w-full px-4 rounded-md bg-surface-raised border border-border text-body-md text-on-surface placeholder:text-muted focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none';
 
   function shell(inner) {
@@ -31,11 +31,11 @@
         '<label class="flex flex-col gap-1.5"><span class="text-label-lg text-on-surface font-label">Semester</span><select id="sm" class="' + inputCls + '"><option value="1st"' + (data.sem === '1st' ? ' selected' : '') + '>1st</option><option value="2nd"' + (data.sem === '2nd' ? ' selected' : '') + '>2nd</option></select></label></div>');
     } else {
       shell('<div class="flex items-center justify-between"><h2 class="font-title text-title-md text-on-surface">Your courses</h2><span class="px-2.5 py-1 rounded-full bg-surface-raised text-label-sm text-muted">Step 3 of 3</span></div>' +
-        '<p class="text-body-md text-muted">Tick the courses you are registered for.</p><div class="flex flex-col gap-2">' +
-        M.COURSES.map(function (c) {
+        '<p class="text-body-md text-muted">' + LIST.length + ' courses · ' + LIST.reduce(function (n, c) { return n + (c.units || 0); }, 0) + ' units. Untick any you do not offer.</p><div class="flex flex-col gap-2">' +
+        LIST.map(function (c) {
           var on = data.courses.indexOf(c.code) >= 0;
           return '<button type="button" data-c="' + c.code + '" aria-pressed="' + on + '" class="min-h-[52px] px-4 rounded-md border flex items-center gap-3 text-left ' + (on ? 'bg-primary/15 border-primary' : 'bg-surface-raised border-border') + '">' +
-            M.ic(on ? 'check_box' : 'check_box_outline_blank', 'text-[22px] ' + (on ? 'text-primary-soft' : 'text-muted'), on) + '<span class="flex flex-col"><span class="font-title text-title-md text-on-surface">' + c.code + '</span><span class="text-label-sm text-muted">' + M.esc(c.title) + '</span></span></button>';
+            M.ic(on ? 'check_box' : 'check_box_outline_blank', 'text-[22px] ' + (on ? 'text-primary-soft' : 'text-muted'), on) + '<span class="flex flex-col"><span class="font-title text-title-md text-on-surface">' + c.code + '</span><span class="text-label-sm text-muted">' + M.esc(c.title) + '</span></span><span class="ml-auto shrink-0 px-2 py-1 rounded-full bg-surface text-label-sm text-muted tabular-nums">' + c.units + (c.units === 1 ? ' unit' : ' units') + '</span></button>';
         }).join('') + '</div>');
       M.$$('[data-c]').forEach(function (b) {
         b.onclick = function () { var c = b.getAttribute('data-c'), i = data.courses.indexOf(c); if (i >= 0) data.courses.splice(i, 1); else data.courses.push(c); render(); };
@@ -64,5 +64,6 @@
     }
     step++; render();
   }
-  render();
+  var go = function () { if (!data.courses.length) data.courses = LIST.map(function (c) { return c.code; }); render(); };
+  Promise.resolve(M.sb.from('courses').select('code,title,units').order('code')).then(function (r) { if (r && r.data && r.data.length) LIST = r.data; go(); }, go);
 })();

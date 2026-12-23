@@ -4,8 +4,7 @@
   var done = Object.keys(S.attempts).filter(function (c) { return S.attempts[c].length; }).length;
   var qdone = all.reduce(function (n, a) { return n + a.total; }, 0);
   var best = all.length ? Math.max.apply(null, all.map(function (a) { return a.pct; })) : null;
-  var next = S.registered.map(M.course).sort(function (a, b) { return a.exam - b.exam; })[0] || M.COURSES[0];
-  var nd = new Date(Date.now() + next.exam * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  var reg = S.registered.map(M.course), next = reg.filter(function (c) { return !(S.attempts[c.code] || []).length && M.total(c.code); })[0] || reg.filter(function (c) { return M.total(c.code); })[0] || reg[0] || M.COURSES[0];
   var first = (u.username || 'friend').split(/[_.\-]/)[0];
 
   var slide = function (cls, icon, iconCls, eyebrow, eCls, title, tCls, text, btn) {
@@ -18,7 +17,7 @@
     slide('bg-gradient-to-br from-primary to-primary-deep text-on-primary', 'bolt', 'text-on-primary', M.esc((u.school || M.cfg.SCHOOL || '') + ' · ' + (u.level || '200') + 'L'), 'text-on-primary opacity-90', 'Start here: Master your exams', 'text-on-primary', '',
       '<div><a href="courses.html" class="inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full bg-surface text-on-surface font-label text-label-sm">Start practice' + M.ic('arrow_forward', 'text-[18px]') + '</a></div>') +
     slide(plain, 'menu_book', 'text-primary', 'Quick revision', 'text-primary', 'Study notes', 'text-on-surface', 'Concise PDFs for low-data reading.') +
-    slide(plain, 'timer', 'text-coral', next.exam + ' days to exam', 'text-coral', 'Exam countdown', 'text-on-surface', next.code + ' ' + M.esc(next.title) + ' is up next.') +
+    slide(plain, 'timer', 'text-coral', 'Real CBT timing', 'text-coral', 'Exam mode', 'text-on-surface', '50 questions in 20 minutes. Learn to manage your time.') +
     slide('bg-surface border border-gold/50', 'workspace_premium', 'text-gold', 'MCX Premium', 'text-gold', 'Unlock all questions', 'text-on-surface', 'Full past questions and AI explanations.')
 
   var stat = function (l, v, ic, c) { return '<article class="shrink-0 w-[156px] p-4 rounded-card bg-surface border border-border flex flex-col gap-1"><header class="flex items-center justify-between gap-2"><span class="text-label-sm text-muted">' + l + '</span>' + M.ic(ic, 'text-[20px] ' + c) + '</header><p class="font-headline text-headline-lg text-on-surface tabular-nums">' + v + '</p></article>'; };
@@ -36,7 +35,7 @@
   };
 
   var main = M.page({
-    title: 'Welcome, ' + first, sub: 'Keep going. Your exam is closer than you think.', active: 'home',
+    title: 'Welcome, ' + first, sub: 'Keep going. Practise a little every day.', active: 'home',
     right: M.bellBtn() + M.themeBtn(), mainClass: 'flex flex-col gap-6',
     main: '<section class="flex flex-col gap-3"><div id="track" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar">' + slides + '</div>' +
       '<div id="dots" class="flex items-center justify-center gap-1">' + [0, 1, 2, 3].map(function (i) { return '<span class="h-1.5 rounded-full ' + (i ? 'w-1.5 bg-border' : 'w-5 bg-primary') + '"></span>'; }).join('') + '</div></section>' +
@@ -46,7 +45,7 @@
       tile('helper.html', 'auto_awesome', 'bg-coral', 'border-coral', 'AI Helper', 'Ask anything') + tile('bookmarks.html', 'bookmark', 'bg-success', 'border-success', 'Bookmarks', 'Revisit saved questions') +
       wide('cgpa.html', 'calculate', 'bg-indigo', 'border-indigo', 'CGPA Calculator', 'Compute semester & cumulative GPA') + wide('timetable.html', 'calendar_month', 'bg-sky', 'border-sky', 'Timetable', "Check today's lectures & venues") +
       wide('', 'style', 'bg-surface-raised', '', 'Flashcards', 'Quick-fire memory decks', true) + '</div></section>' +
-      '<section><article class="p-4 rounded-card bg-surface border border-border flex items-center justify-between gap-3"><div class="flex flex-col gap-1 min-w-0"><div class="flex items-center gap-2"><span class="px-2 py-1 rounded-full bg-gold text-on-accent text-label-sm tabular-nums">' + next.exam + ' days left</span><span class="text-label-sm text-muted">' + nd + '</span></div>' +
+      '<section><article class="p-4 rounded-card bg-surface border border-border flex items-center justify-between gap-3"><div class="flex flex-col gap-1 min-w-0"><div class="flex items-center gap-2"><span class="px-2 py-1 rounded-full bg-gold text-on-accent text-label-sm">Up next</span><span class="text-label-sm text-muted">' + next.units + ' unit' + (next.units === 1 ? '' : 's') + '</span></div>' +
       '<h3 class="font-headline text-title-md text-on-surface truncate">' + next.code + ' — ' + M.esc(next.title) + '</h3></div><a href="cbt-setup.html?course=' + next.code + '" class="shrink-0 min-h-[44px] px-4 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center">Practise</a></article></section>'
   });
   var tr = M.$('#track', main), dots = M.$$('#dots span', main);

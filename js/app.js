@@ -7,12 +7,16 @@
   var KEY = 'mcx.v1';
 
   var COURSES = [
-    { code: 'BCH201', title: 'General Biochemistry I', units: 3, exam: 5 },
-    { code: 'BCH203', title: 'Biochemical Methods', units: 3, exam: 16 },
-    { code: 'CHM201', title: 'Organic Chemistry I', units: 3, exam: 12 },
-    { code: 'MCB201', title: 'General Microbiology', units: 3, exam: 9 },
-    { code: 'CHM205', title: 'Physical Chemistry I', units: 3, exam: 20 },
-    { code: 'GNS201', title: 'Nigerian Peoples & Culture', units: 3, exam: 7 }
+    { code: 'ENT211', title: 'Entrepreneurship and Innovation', units: 2 },
+    { code: 'BCH201', title: 'General Biochemistry I', units: 2 },
+    { code: 'BCH203', title: 'General Biochemistry Practical', units: 1 },
+    { code: 'STA201', title: 'Statistics for Agriculture & Biological Sciences', units: 3 },
+    { code: 'CHM207', title: 'General Chemistry Practical III', units: 1 },
+    { code: 'CHM211', title: 'Organic Chemistry I', units: 2 },
+    { code: 'CHM213', title: 'Analytical Chemistry I', units: 2 },
+    { code: 'MCB221', title: 'General Microbiology', units: 2 },
+    { code: 'BIO201', title: 'Genetics I', units: 2 },
+    { code: 'VTE203', title: 'Innovation and Product Development', units: 0 }
   ];
 
   var TIMETABLE = [
@@ -30,7 +34,7 @@
   ];
 
   var NOTIFS = [
-    { id: 'n1', ic: 'event', tone: 'coral', title: 'BCH201 exam in 5 days', body: 'Run a 20-question practice race to lock in your prep.', time: 'Today', unread: true },
+    { id: 'n1', ic: 'event', tone: 'coral', title: 'Practise like the real CBT', body: 'Try Exam mode: 50 questions in 20 minutes.', time: 'Today', unread: true },
     { id: 'n2', ic: 'description', tone: 'primary', title: 'New note added to BCH201', body: 'Carbohydrates summary notes and 30 CBT questions are now available.', time: 'Today', unread: true },
     { id: 'n3', ic: 'campaign', tone: 'gold', title: 'Welcome to MCX', body: 'Practise with the free sample, then unlock the full question bank with a code.', time: 'Earlier', unread: false }
   ];
@@ -39,7 +43,7 @@
     { id: 'p1', who: 'MCX Study Team', tag: 'MX', time: 'Pinned', title: 'EXAM TIPS FOR BCH201', pin: true,
       body: '1. Master C-4 epimers (glucose vs galactose) and anomeric carbon shifts.\n2. Memorise glycosidic linkages in maltose, lactose and sucrose.\n3. Know which sugars are reducing and why sucrose is not.\n4. Practise the question bank on MCX CBT before the test.', likes: 128, views: 412 },
     { id: 'p2', who: 'KWASU Academic Desk', tag: 'KW', time: '4h ago', title: 'Exam timetable reminder',
-      body: 'Check your Assessments tab for exam countdowns. Practise a little every day instead of cramming the night before.', likes: 94, views: 620 }
+      body: 'Practise a little every day instead of cramming the night before.', likes: 94, views: 620 }
   ];
 
   var DEF = {
@@ -70,7 +74,7 @@
   MCX.ic = function (n, c, fill) { return '<span class="material-symbols-outlined ' + (c || 'text-[20px]') + '"' + (fill ? ' style="font-variation-settings:\'FILL\' 1"' : '') + '>' + n + '</span>'; };
   MCX.$ = function (s, r) { return (r || document).querySelector(s); };
   MCX.$$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  MCX.course = function (code) { for (var i = 0; i < COURSES.length; i++) if (COURSES[i].code === code) return COURSES[i]; return { code: code, title: code, units: 3, exam: 30 }; };
+  MCX.course = function (code) { for (var i = 0; i < COURSES.length; i++) if (COURSES[i].code === code) return COURSES[i]; return { code: code, title: code, units: 0 }; };
   MCX.initials = function () { var u = (state.user && state.user.username) || 'MCX'; var p = u.replace(/[^a-zA-Z]+/g, ' ').trim().split(' '); return ((p[0] || 'M')[0] + ((p[1] || p[0] || 'C')[1] || 'X')).toUpperCase().slice(0, 2); };
   MCX.rand = function (n) { return Math.floor(Math.random() * n); };
   MCX.shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = MCX.rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
@@ -135,7 +139,7 @@
   /* ---------- Supabase: accounts, data, access codes ---------- */
   var sb = MCX.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'mcx.auth' } });
   window.MCX_BANK = window.MCX_BANK || {};
-  var QKEY = 'mcx.qc', DEMO_EXAM = [5, 16, 12, 9, 20, 7];
+  var QKEY = 'mcx.qc';
   MCX.email = function (u) { var b = String(CFG.AUTH_EMAIL_BASE).split('@'); return b[0] + '+' + MCX.normUser(u).toLowerCase() + '@' + b[1]; };
   function friendly(e) {
     var m = String(e && e.message || e || '');
@@ -194,7 +198,7 @@
     state.user = { username: p.username, school: p.school, dept: p.dept, level: p.level, sem: p.sem, courses: p.courses, role: p.role };
     MCX.notes = res[6].data || [];
     MCX.uid = uid; MCX.counts = {}; (res[5].data || []).forEach(function (r) { MCX.counts[r.course] = +r.total; });
-    COURSES.length = 0; (res[4].data || []).forEach(function (c, i) { COURSES.push({ code: c.code, title: c.title, units: c.units, exam: DEMO_EXAM[i % DEMO_EXAM.length] }); });
+    COURSES.length = 0; (res[4].data || []).forEach(function (c, i) { COURSES.push({ code: c.code, title: c.title, units: c.units }); });
     state.registered = COURSES.map(function (c) { return c.code; });
     var ents = (res[1].data || []).map(function (e) { return e.scope; });
     state.unlocked = { all: ents.indexOf('all') >= 0, courses: ents.filter(function (e) { return e !== 'all'; }) };
