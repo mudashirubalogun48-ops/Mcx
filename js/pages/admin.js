@@ -22,6 +22,8 @@
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Upload notes (PDF)</h2><div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><select id="nc" class="' + inp + '">' + opts + '</select><input id="nt" class="' + inp + '" placeholder="Title, e.g. Carbohydrates"></div>' +
       '<label class="flex items-center gap-2 text-body-md text-on-surface"><input id="nf" type="checkbox"> Free for everyone</label><input id="np" type="file" accept="application/pdf,.pdf,*/*" class="text-label-sm text-muted"><button id="nup" class="' + btn + '">Upload PDF</button><p id="nout" class="text-body-md"></p>' +
       (notes.length ? '<table class="w-full text-body-md"><tbody>' + notes.map(function (n) { return '<tr class="border-t border-border"><td class="py-2 text-on-surface">' + M.esc(n.title) + '</td><td class="text-muted">' + n.course + '</td><td class="text-muted">' + (n.free ? 'Free' : 'Paid') + '</td><td class="text-right"><button data-dn="' + n.id + '|' + n.path + '" class="text-label-sm text-error underline">Delete</button></td></tr>'; }).join('') + '</tbody></table>' : '') + '</section>' +
+      '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Exam key points</h2><select id="kc" class="' + inp + '">' + opts + '</select>' +
+      '<textarea id="kb" rows="10" class="' + inp + ' font-mono" placeholder="## Topic&#10;- Point one&#10;- **Important** point"></textarea><p class="text-label-sm text-muted">Use ## for a heading, - for a bullet, **bold** for emphasis.</p><button id="ks" class="' + btn + '">Save key points</button><p id="kout" class="text-body-md"></p></section>' +
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Bulk add questions (JSON)</h2><select id="ic" class="' + inp + '">' + opts + '</select>' +
       '<textarea id="ij" rows="8" class="' + inp + ' font-mono" placeholder=\'[{"q":"Question?","o":["A","B","C","D"],"a":1,"e":"Why","t":"Topic","d":"Medium","free":false}]\'></textarea><div class="flex items-center gap-3"><input id="if" type="file" accept=".json,application/json,text/plain,*/*" class="text-label-sm text-muted"><button id="imp" class="' + btn + '">Import</button></div><p id="iout" class="text-body-md"></p></section>');
     M.$('#gen').onclick = async function () {
@@ -34,6 +36,12 @@
       var f = this.files[0], o = M.$('#nout'); if (!f) return;
       var t = M.$('#nt'); if (!t.value.trim()) t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
       o.className = 'text-body-md text-muted'; o.textContent = 'Selected: ' + f.name + ' (' + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.round(f.size / 1024) + ' KB') + '). Now tap Upload PDF.';
+    };
+    async function loadKey() { var r = await sb.from('course_keys').select('body').eq('course', M.$('#kc').value).maybeSingle(); M.$('#kb').value = (r.data && r.data.body) || ''; }
+    M.$('#kc').onchange = loadKey; loadKey();
+    M.$('#ks').onclick = async function () {
+      var o = M.$('#kout'), r = await sb.from('course_keys').upsert({ course: M.$('#kc').value, body: M.$('#kb').value, updated_at: new Date().toISOString() });
+      o.className = 'text-body-md ' + (r.error ? 'text-error' : 'text-success'); o.textContent = r.error ? r.error.message : 'Saved'; if (!r.error && window.MCX_KEYS) delete window.MCX_KEYS[M.$('#kc').value];
     };
     M.$('#nup').onclick = async function () { try { await doUp(); } catch (e) { alert('Upload error: ' + (e && e.message || e)); } };
     async function doUp() {
