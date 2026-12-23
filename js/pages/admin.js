@@ -35,17 +35,17 @@
       var t = M.$('#nt'); if (!t.value.trim()) t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
       o.className = 'text-body-md text-muted'; o.textContent = 'Selected: ' + f.name + ' (' + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.round(f.size / 1024) + ' KB') + '). Now tap Upload PDF.';
     };
-    M.$('#nup').onclick = async function () {
+    M.$('#nup').onclick = async function () { try { await doUp(); } catch (e) { alert('Upload error: ' + (e && e.message || e)); } };
+    async function doUp() {
       var o = M.$('#nout'), f = M.$('#np').files[0], t = M.$('#nt').value.trim(), c = M.$('#nc').value;
-      if (!f || !t) { o.className = 'text-body-md text-error'; o.textContent = !f ? 'Tap the file box above and choose your PDF first.' : 'Type a title for the note.'; return; }
-      if (!/pdf$/i.test(f.name) && f.type !== 'application/pdf') { o.className = 'text-body-md text-error'; o.textContent = 'That file is not a PDF.'; return; }
+      if (!f || !t) { o.className = 'text-body-md text-error'; o.textContent = !f ? 'Tap the file box above and choose your PDF first.' : 'Type a title for the note.'; alert(o.textContent); return; }
       o.className = 'text-body-md text-muted'; o.textContent = 'Uploading ' + Math.round(f.size / 1024) + ' KB...';
       var path = c + '/' + Date.now().toString(36) + '-' + t.replace(/[^\w-]+/g, '_').slice(0, 40) + '.pdf';
       var up = await sb.storage.from('notes').upload(path, f, { contentType: 'application/pdf' });
-      if (up.error) { o.className = 'text-body-md text-error'; o.textContent = 'Upload failed: ' + up.error.message; return; }
+      if (up.error) { o.className = 'text-body-md text-error'; o.textContent = 'Upload failed: ' + up.error.message; alert(o.textContent); return; }
       var ins = await sb.from('notes').insert({ course: c, title: t, path: path, size_kb: Math.round(f.size / 1024), free: M.$('#nf').checked });
-      if (ins.error) { o.className = 'text-body-md text-error'; o.textContent = ins.error.message; return; }
-      await dash(); M.$('#nout').className = 'text-body-md text-success'; M.$('#nout').textContent = 'Uploaded: ' + t;
+      if (ins.error) { o.className = 'text-body-md text-error'; o.textContent = ins.error.message; alert('Saved file but not the list: ' + ins.error.message); return; }
+      await dash(); M.$('#nout').className = 'text-body-md text-success'; M.$('#nout').textContent = 'Uploaded: ' + t; alert('Uploaded: ' + t);
     };
     M.$$('[data-dn]').forEach(function (b) { b.onclick = async function () { var p = b.getAttribute('data-dn').split('|'); if (!confirm('Delete this note?')) return; await sb.storage.from('notes').remove([p[1]]); await sb.from('notes').delete().eq('id', p[0]); dash(); }; });
     M.$('#if').onchange = function (e) { var f = e.target.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { M.$('#ij').value = rd.result; }; rd.readAsText(f); };
