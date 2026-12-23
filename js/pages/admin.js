@@ -30,14 +30,19 @@
       if (r.error) return alert(r.error.message); await dash(); M.$('#gout').textContent = 'New code: ' + c;
     };
     M.$$('[data-rv]').forEach(function (b) { b.onclick = async function () { var p = b.getAttribute('data-rv').split('|'); await sb.from('access_codes').update({ status: p[1] === 'active' ? 'revoked' : 'active' }).eq('code', p[0]); dash(); }; });
+    M.$('#np').onchange = function () {
+      var f = this.files[0], o = M.$('#nout'); if (!f) return;
+      var t = M.$('#nt'); if (!t.value.trim()) t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+      o.className = 'text-body-md text-muted'; o.textContent = 'Selected: ' + f.name + ' (' + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.round(f.size / 1024) + ' KB') + '). Now tap Upload PDF.';
+    };
     M.$('#nup').onclick = async function () {
       var o = M.$('#nout'), f = M.$('#np').files[0], t = M.$('#nt').value.trim(), c = M.$('#nc').value;
-      if (!f || !t) { o.className = 'text-body-md text-error'; o.textContent = 'Pick a PDF and type a title.'; return; }
+      if (!f || !t) { o.className = 'text-body-md text-error'; o.textContent = !f ? 'Tap the file box above and choose your PDF first.' : 'Type a title for the note.'; return; }
       if (!/pdf$/i.test(f.name) && f.type !== 'application/pdf') { o.className = 'text-body-md text-error'; o.textContent = 'That file is not a PDF.'; return; }
       o.className = 'text-body-md text-muted'; o.textContent = 'Uploading ' + Math.round(f.size / 1024) + ' KB...';
       var path = c + '/' + Date.now().toString(36) + '-' + t.replace(/[^\w-]+/g, '_').slice(0, 40) + '.pdf';
       var up = await sb.storage.from('notes').upload(path, f, { contentType: 'application/pdf' });
-      if (up.error) { o.className = 'text-body-md text-error'; o.textContent = up.error.message; return; }
+      if (up.error) { o.className = 'text-body-md text-error'; o.textContent = 'Upload failed: ' + up.error.message; return; }
       var ins = await sb.from('notes').insert({ course: c, title: t, path: path, size_kb: Math.round(f.size / 1024), free: M.$('#nf').checked });
       if (ins.error) { o.className = 'text-body-md text-error'; o.textContent = ins.error.message; return; }
       await dash(); M.$('#nout').className = 'text-body-md text-success'; M.$('#nout').textContent = 'Uploaded: ' + t;
