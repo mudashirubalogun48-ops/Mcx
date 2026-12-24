@@ -9,6 +9,8 @@ window.MCX_CONFIG = {
   // Accounts use username-based addresses like name+username@gmail.com. No email is ever sent (confirmation is off).
   AUTH_EMAIL_BASE: "mudashirubalogun48@gmail.com",
   VAPID_PUBLIC_KEY: 'BHVVmzs66RncTuwdC8mfvC8z2Cd5xjUlpRZViwzPQl3raHhzEcSdpoK-25NYE_BJRYKzGo-HuQzXo18N_mhjqEU',
+  // Payment account shown at checkout. Fill these three when ready.
+  BANK: { name: "Moniepoint MFB", number: "3010067608", holder: "Mudashiru Ayoola Balogun" },
   SUPABASE_URL: "https://eueihapwwidqqeklrxrc.supabase.co",
   SUPABASE_KEY: "sb_publishable_L7sYV7L5eEpoDg-zNjPMXw_0NQPE5Sm" // publishable key: safe to be public, data is protected by database rules
 };
