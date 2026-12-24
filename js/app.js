@@ -307,44 +307,31 @@
   window.addEventListener('appinstalled', function () { try { localStorage.setItem(IKEY, 'done'); } catch (e) { } var b = document.getElementById('install-ad'); if (b) b.remove(); });
   function showInstall() {
     try {
+      if (/[?&]install=1/.test(location.search)) { try { localStorage.removeItem('mcx.install.snooze'); } catch (e) { } }
       var skip = ['cbt-race', 'cbt-exam', 'admin', 'reader'].indexOf(pageName) >= 0;
       var snooze = +localStorage.getItem('mcx.install.snooze') || 0;
       if (skip || installed() || Date.now() < snooze || document.getElementById('install-ad')) return;
       var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (!deferred && !ios) return;
-      var chips = [['menu_book', 'left:7%;top:13%', '0s'], ['timer', 'right:9%;top:21%', '.8s'], ['trophy', 'left:12%;bottom:2.5%', '1.6s'], ['smart_toy', 'right:12%;bottom:3.5%', '2.2s']];
-      var css = '<style>' +
-        '@keyframes mcxFade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}' +
-        '@keyframes mcxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}' +
-        '@keyframes mcxRing{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2.1);opacity:0}}' +
-        '@keyframes mcxBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-30px) scale(1.15)}}' +
-        '@keyframes mcxShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}' +
-        '@keyframes mcxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}' +
-        '#install-ad .a{opacity:0;animation:mcxFade .7s cubic-bezier(.2,.8,.2,1) forwards}' +
-        '@media (prefers-reduced-motion:reduce){#install-ad *{animation:none!important;opacity:1!important}}</style>';
-      var ad = document.createElement('div'); ad.id = 'install-ad';
-      ad.setAttribute('role', 'dialog'); ad.setAttribute('aria-label', 'Install MyClassConnectX');
-      ad.style.cssText = 'position:fixed;inset:0;z-index:80;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#4F25D6 0%,#1B1040 45%,#0A0A14 100%);color:#fff;display:flex;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
-      var perks = [['bolt', 'Opens instantly, like a real app'], ['notifications', 'Daily study reminders on your phone'], ['timer', 'Real CBT practice: 50 questions, 20 minutes'], ['menu_book', 'Notes and exam key points at your fingertips']];
-      ad.innerHTML = css +
-        '<div style="position:absolute;width:340px;height:340px;border-radius:50%;background:#7C4DFF;filter:blur(90px);opacity:.45;left:-120px;top:60px;animation:mcxBlob 9s ease-in-out infinite"></div>' +
-        '<div style="position:absolute;width:300px;height:300px;border-radius:50%;background:#F5B83D;filter:blur(110px);opacity:.22;right:-120px;bottom:80px;animation:mcxBlob 11s ease-in-out infinite reverse"></div>' +
-        chips.map(function (c) { return '<span style="position:absolute;' + c[1] + ';width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;animation:mcxFloat 4.5s ease-in-out ' + c[2] + ' infinite">' + MCX.ic(c[0], 'text-[24px]') + '</span>'; }).join('') +
-        '<button type="button" id="ad-x" aria-label="Close" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#fff;z-index:2">' + MCX.ic('close', 'text-[22px]') + '</button>' +
-        '<div style="position:relative;z-index:1;width:100%;max-width:390px;padding:0 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px">' +
-        '<div class="a" style="position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:26px;animation-delay:.05s"><span style="position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.5);animation:mcxRing 2.6s ease-out infinite"></span><span style="position:absolute;inset:0;border-radius:50%;border:2px solid rgba(245,184,61,.6);animation:mcxRing 2.6s ease-out 1.3s infinite"></span><span style="animation:mcxFloat 4s ease-in-out infinite;display:block;box-shadow:0 18px 50px -8px rgba(124,77,255,.8);border-radius:28px">' + MCX.logoMark(96) + '</span></div>' +
-        '<div class="a" style="animation-delay:.2s"><p style="font-size:12px;letter-spacing:.22em;color:#F5B83D;font-weight:700">MYCLASSCONNECTX</p><h2 style="font-size:30px;line-height:1.15;font-weight:800;margin:8px 0 0;font-family:\'Plus Jakarta Sans\',sans-serif">Study smarter.<br>Install the app.</h2><p style="margin:10px 0 0;color:rgba(255,255,255,.75);font-size:15px;line-height:1.5">Free to install. Takes 5 seconds. No app store needed.</p></div>' +
-        '<ul class="a" style="animation-delay:.4s;list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%;text-align:left">' + perks.map(function (p) { return '<li style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:14px"><span style="width:32px;height:32px;border-radius:10px;background:rgba(124,77,255,.55);display:flex;align-items:center;justify-content:center;flex-shrink:0">' + MCX.ic(p[0], 'text-[18px]') + '</span>' + p[1] + '</li>'; }).join('') + '</ul>' +
-        '<div class="a" style="animation-delay:.6s;width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px">' +
-        (deferred ? '<button type="button" id="ad-go" style="position:relative;overflow:hidden;min-height:56px;border-radius:999px;background:linear-gradient(90deg,#F5B83D,#FFD27A);color:#14141F;font-weight:800;font-size:16px;box-shadow:0 12px 30px -8px rgba(245,184,61,.6)"><span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:mcxShine 2.8s ease-in-out infinite"></span><span style="position:relative">Install now · it\'s free</span></button>' :
-          '<div style="padding:14px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:14px;line-height:1.5">On iPhone: tap <b>Share</b> <span style="display:inline-block;animation:mcxBob 1.4s ease-in-out infinite">⬆️</span> then <b>Add to Home Screen</b>.</div>') +
-        '<button type="button" id="ad-later" style="min-height:44px;color:rgba(255,255,255,.7);font-size:14px">Maybe later</button></div></div>';
+      var ad = document.createElement('div'); ad.id = 'install-ad'; ad.setAttribute('role', 'dialog'); ad.setAttribute('aria-label', 'Install MyClassConnectX');
+      ad.style.cssText = 'position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;justify-content:center;padding:0 12px;pointer-events:none';
+      ad.innerHTML = '<style>' +
+        '@keyframes mcxDrop{0%{transform:translateY(-130%);opacity:0}60%{transform:translateY(6px);opacity:1}100%{transform:none;opacity:1}}' +
+        '@keyframes mcxPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,184,61,.55)}50%{box-shadow:0 0 0 7px rgba(245,184,61,0)}}' +
+        '@keyframes mcxShine2{0%{transform:translateX(-140%)}55%,100%{transform:translateX(260%)}}' +
+        '@keyframes mcxBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
+        '@media (prefers-reduced-motion:reduce){#install-ad *{animation:none!important}}</style>' +
+        '<div style="pointer-events:auto;position:relative;overflow:hidden;width:100%;max-width:366px;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;color:#fff;background:linear-gradient(110deg,#4F25D6,#7C4DFF);box-shadow:0 14px 34px -10px rgba(79,37,214,.8);border:1px solid rgba(255,255,255,.22);animation:mcxDrop .7s cubic-bezier(.2,.9,.3,1.1) both">' +
+        '<span style="position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:mcxShine2 3.4s ease-in-out 1s infinite"></span>' +
+        '<span style="position:relative;flex-shrink:0;animation:mcxBounce 2s ease-in-out infinite">' + MCX.logoMark(40) + '</span>' +
+        '<div style="position:relative;flex:1;min-width:0"><p style="margin:0;font-weight:700;font-size:14px;line-height:1.2">Install the MCX app</p><p style="margin:2px 0 0;font-size:12px;opacity:.85;line-height:1.25">' + (deferred ? 'Free. Opens like an app.' : 'Tap Share, then Add to Home Screen') + '</p></div>' +
+        (deferred ? '<button type="button" id="ad-go" style="position:relative;flex-shrink:0;min-height:38px;padding:0 16px;border-radius:999px;background:#F5B83D;color:#14141F;font-weight:800;font-size:13px;animation:mcxPulse 1.8s ease-in-out infinite">Install</button>' : '') +
+        '<button type="button" id="ad-x" aria-label="Close" style="position:relative;flex-shrink:0;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:#fff">' + MCX.ic('close', 'text-[18px]') + '</button></div>';
       document.body.appendChild(ad);
-      var close = function (days) { try { localStorage.setItem('mcx.install.snooze', String(Date.now() + days * 86400000)); } catch (e) { } ad.style.transition = 'opacity .3s'; ad.style.opacity = '0'; setTimeout(function () { ad.remove(); }, 300); };
-      document.getElementById('ad-x').onclick = function () { close(1); };
-      document.getElementById('ad-later').onclick = function () { close(1); };
+      var close = function (h) { try { localStorage.setItem('mcx.install.snooze', String(Date.now() + h * 3600000)); } catch (e) { } ad.style.transition = 'transform .35s ease,opacity .35s'; ad.style.transform = 'translateY(-120%)'; ad.style.opacity = '0'; setTimeout(function () { ad.remove(); }, 380); };
+      document.getElementById('ad-x').onclick = function () { close(8); };
       var go = document.getElementById('ad-go');
-      if (go) go.onclick = function () { deferred.prompt(); deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') { try { localStorage.setItem(IKEY, 'done'); } catch (e) { } } deferred = null; ad.remove(); }); };
+      if (go) go.onclick = function () { deferred.prompt(); deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') { try { localStorage.setItem(IKEY, 'done'); } catch (e) { } ad.remove(); } deferred = null; }); };
     } catch (e) { /* never block the app */ }
   }
   MCX.ready.then(function () { setTimeout(showInstall, 1500); });
