@@ -50,4 +50,13 @@
   });
   var tr = M.$('#track', main), dots = M.$$('#dots span', main);
   tr.addEventListener('scroll', function () { var i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach(function (d, k) { d.className = 'h-1.5 rounded-full ' + (k === i ? 'w-5 bg-primary' : 'w-1.5 bg-border'); }); });
+  try {
+    var asked = localStorage.getItem('mcx.rem.asked');
+    if (!asked && M.remind.ok() && Notification.permission === 'default') {
+      setTimeout(function () {
+        localStorage.setItem('mcx.rem.asked', '1');
+        M.confirm('Study reminders?', 'Get a short nudge on your phone at study time: morning, afternoon and evening. You can change this in Profile.', 'Turn on').then(function (y) { if (y) M.remind.set('3x').then(function () { M.toast('Reminders on', 'ok'); }, function (e) { M.toast(e.message || 'Could not turn on reminders', 'error'); }); });
+      }, 2500);
+    }
+  } catch (e) {}
 })();

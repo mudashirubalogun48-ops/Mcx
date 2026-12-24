@@ -22,6 +22,7 @@
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Upload notes (PDF)</h2><div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><select id="nc" class="' + inp + '">' + opts + '</select><input id="nt" class="' + inp + '" placeholder="Title, e.g. Carbohydrates"></div>' +
       '<label class="flex items-center gap-2 text-body-md text-on-surface"><input id="nf" type="checkbox"> Free for everyone</label><input id="np" type="file" accept="application/pdf,.pdf,*/*" class="text-label-sm text-muted"><button id="nup" class="' + btn + '">Upload PDF</button><p id="nout" class="text-body-md"></p>' +
       (notes.length ? '<table class="w-full text-body-md"><tbody>' + notes.map(function (n) { return '<tr class="border-t border-border"><td class="py-2 text-on-surface">' + M.esc(n.title) + '</td><td class="text-muted">' + n.course + '</td><td class="text-muted">' + (n.free ? 'Free' : 'Paid') + '</td><td class="text-right"><button data-dn="' + n.id + '|' + n.path + '" class="text-label-sm text-error underline">Delete</button></td></tr>'; }).join('') + '</tbody></table>' : '') + '</section>' +
+      '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Reset a student password</h2><p class="text-label-sm text-muted">Student messages you on WhatsApp. Type their username and a temporary password, then send it to them. They can change it in Profile.</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><input id="ru" class="' + inp + '" autocapitalize="none" placeholder="Student username"><input id="rp" class="' + inp + '" placeholder="Temporary password (6+)"></div><button id="rs" class="' + btn + '">Reset password</button><p id="rout" class="text-body-md"></p></section>' +
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Exam key points</h2><select id="kc" class="' + inp + '">' + opts + '</select>' +
       '<textarea id="kb" rows="10" class="' + inp + ' font-mono" placeholder="## Topic&#10;- Point one&#10;- **Important** point"></textarea><p class="text-label-sm text-muted">Use ## for a heading, - for a bullet, **bold** for emphasis.</p><button id="ks" class="' + btn + '">Save key points</button><p id="kout" class="text-body-md"></p></section>' +
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h2 class="font-title text-title-md text-on-surface">Bulk add questions (JSON)</h2><select id="ic" class="' + inp + '">' + opts + '</select>' +
@@ -36,6 +37,14 @@
       var f = this.files[0], o = M.$('#nout'); if (!f) return;
       var t = M.$('#nt'); if (!t.value.trim()) t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
       o.className = 'text-body-md text-muted'; o.textContent = 'Selected: ' + f.name + ' (' + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.round(f.size / 1024) + ' KB') + '). Now tap Upload PDF.';
+    };
+    M.$('#rs').onclick = async function () {
+      var o = M.$('#rout'), u = M.$('#ru').value.trim(), p = M.$('#rp').value; o.className = 'text-body-md text-muted'; o.textContent = 'Working...';
+      var r = await sb.functions.invoke('admin-reset-password', { body: { username: u, password: p } });
+      var msg = r.error ? (r.data && r.data.error) || r.error.message : (r.data && r.data.error);
+      if (r.error && r.error.context && r.error.context.json) { try { msg = (await r.error.context.json()).error || msg; } catch (e) {} }
+      if (msg) { o.className = 'text-body-md text-error'; o.textContent = msg; return; }
+      o.className = 'text-body-md text-success'; o.textContent = 'Done. Send ' + u + ' this temporary password on WhatsApp: ' + p;
     };
     async function loadKey() { var r = await sb.from('course_keys').select('body').eq('course', M.$('#kc').value).maybeSingle(); M.$('#kb').value = (r.data && r.data.body) || ''; }
     M.$('#kc').onchange = loadKey; loadKey();

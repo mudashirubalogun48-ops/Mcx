@@ -187,6 +187,26 @@
     if (r.error) { MCX.toast('Unlock this course to download its notes.', 'error'); return; }
     window.open(r.data.signedUrl, '_blank');
   };
+  function b64(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  MCX.remind = {
+    ok: function () { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+    get: async function () {
+      if (!MCX.remind.ok() || Notification.permission !== 'granted') return 'off';
+      try { var reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) return 'off';
+        var r = await sb.from('push_subs').select('freq').eq('endpoint', sub.endpoint).maybeSingle(); return (r.data && r.data.freq) || 'off'; } catch (e) { return 'off'; }
+    },
+    set: async function (freq) {
+      var reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (freq === 'off') { if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } return 'off'; }
+      if (Notification.permission === 'default') await Notification.requestPermission();
+      if (Notification.permission !== 'granted') throw new Error('Notifications are blocked. Allow them in your browser settings for this site.');
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(MCX.cfg.VAPID_PUBLIC_KEY) });
+      var j = sub.toJSON(), r = await sb.from('push_subs').upsert({ user_id: MCX.uid, endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, freq: freq }, { onConflict: 'endpoint' });
+      if (r.error) throw new Error(r.error.message);
+      try { await reg.showNotification('Study reminders are on ✅', { body: freq === '1x' ? 'We will remind you every evening.' : 'We will remind you morning, afternoon and evening.', icon: 'assets/icon-192.png', tag: 'mcx-welcome' }); } catch (e) {}
+      return freq;
+    }
+  };
   MCX.dropQCache = function () { try { localStorage.removeItem(QKEY); } catch (e) { } };
 
   async function hydrate() {

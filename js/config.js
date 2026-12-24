@@ -8,6 +8,7 @@ window.MCX_CONFIG = {
   PAID_AI_PER_DAY: 50,
   // Accounts use username-based addresses like name+username@gmail.com. No email is ever sent (confirmation is off).
   AUTH_EMAIL_BASE: "mudashirubalogun48@gmail.com",
+  VAPID_PUBLIC_KEY: 'BHVVmzs66RncTuwdC8mfvC8z2Cd5xjUlpRZViwzPQl3raHhzEcSdpoK-25NYE_BJRYKzGo-HuQzXo18N_mhjqEU',
   SUPABASE_URL: "https://eueihapwwidqqeklrxrc.supabase.co",
   SUPABASE_KEY: "sb_publishable_L7sYV7L5eEpoDg-zNjPMXw_0NQPE5Sm" // publishable key: safe to be public, data is protected by database rules
 };
