@@ -1,5 +1,5 @@
 /* MCX service worker: keeps the app shell available offline. Online, it always tries the network first so updates show up. */
-var CACHE = 'mcx-shell-v13';
+var CACHE = 'mcx-shell-v14';
 var SHELL = ['offline.html', 'css/app.css', 'js/app.js', 'js/config.js', 'js/vendor/supabase.js', 'fonts/icons.woff2'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); })); })); });
 self.addEventListener('activate', function (e) {

@@ -19,7 +19,7 @@
     clearInterval(tick);
     var items = R.qs.map(function (r) {
       var q = find(r.id);
-      return { id: q.id, q: q.q, o: r.order.map(function (i) { return q.o[i]; }), a: r.order.indexOf(q.a), pick: r.pick, e: q.e, t: q.t, flag: r.flag, ms: r.ms };
+      return { id: q.id, q: q.q, o: r.order.map(function (i) { return q.o[i]; }), a: r.order.indexOf(q.a), pick: r.pick, e: q.e, t: q.t, img: q.img, flag: r.flag, ms: r.ms };
     });
     var correct = items.filter(function (x) { return x.pick === x.a; }).length;
     var pct = Math.round(correct / items.length * 100);
@@ -76,7 +76,7 @@
       main: '<div class="flex items-center justify-between gap-3"><div class="flex flex-col gap-1.5 flex-1"><span class="text-label-lg font-label text-on-surface tabular-nums">Question ' + (R.cur + 1) + ' of ' + n + '</span>' +
         '<div class="h-1.5 rounded-full bg-border overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:' + (R.cur / n * 100) + '%"></div></div>' +
         (R.streak > 1 ? '<span class="text-label-sm text-coral inline-flex items-center gap-1">' + M.ic('local_fire_department', 'text-[16px]', true) + R.streak + ' in a row</span>' : '<span class="text-label-sm text-muted">' + M.esc(q.t) + '</span>') + '</div>' + ring(left) + '</div>' +
-        '<h2 class="font-title text-title-md text-on-surface text-balance">' + M.esc(q.q) + '</h2>' +
+        '<h2 class="font-title text-title-md text-on-surface text-balance">' + M.esc(q.q) + '</h2>' + (q.img ? '<img src="' + M.esc(q.img) + '" alt="Question image" loading="eager" class="w-full max-h-[260px] object-contain rounded-card bg-white p-1">' : '') + 
         '<div class="flex flex-col gap-3">' + opts + '</div>' +
         (reveal ? '<p class="text-label-lg font-label ' + (r.ok ? 'text-success' : 'text-error') + '">' + (r.pick == null ? "Time's up" : r.ok ? 'Correct!' : 'Not quite') + '</p>' : ''),
       footer: '<footer class="px-page-margin pb-6 pt-2 sticky bottom-0 bg-background flex items-center gap-3"><button type="button" id="flag" class="min-h-[48px] px-4 rounded-full border ' + (r.flag ? 'border-gold text-gold bg-gold/10' : 'border-border text-muted bg-surface') + ' font-label text-label-sm inline-flex items-center gap-2">' + M.ic('flag', 'text-[18px]', r.flag) + (r.flag ? 'Flagged' : 'Flag') + '</button>' +

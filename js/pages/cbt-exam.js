@@ -15,7 +15,7 @@
 
   function finish() {
     if (done) return; done = true; clearInterval(tick);
-    var items = E.qs.map(function (r) { var q = find(r.id); return { id: q.id, q: q.q, o: r.order.map(function (i) { return q.o[i]; }), a: r.order.indexOf(q.a), pick: r.pick, e: q.e, t: q.t, flag: r.flag, ms: 0 }; });
+    var items = E.qs.map(function (r) { var q = find(r.id); return { id: q.id, q: q.q, o: r.order.map(function (i) { return q.o[i]; }), a: r.order.indexOf(q.a), pick: r.pick, e: q.e, t: q.t, img: q.img, flag: r.flag, ms: 0 }; });
     var correct = items.filter(function (x) { return x.pick === x.a; }).length, pct = Math.round(correct / items.length * 100);
     var secs = Math.min(Math.round((Date.now() - E.start) / 1000), Math.round(E.total / 1000));
     var tp = {}; items.forEach(function (x) { tp[x.t] = tp[x.t] || { c: 0, n: 0 }; tp[x.t].n++; if (x.pick === x.a) tp[x.t].c++; });
@@ -47,7 +47,7 @@
       main: '<div class="flex items-center justify-between"><button type="button" id="nav" class="min-h-[40px] px-3 rounded-full bg-surface border border-border text-label-sm font-label text-on-surface inline-flex items-center gap-1 tabular-nums">' + M.ic('apps', 'text-[18px] text-primary-soft') + 'Question ' + (E.cur + 1) + ' of ' + n + '</button>' +
         '<span id="pace" class="text-label-sm font-label text-muted"></span>' +
         '<button type="button" id="flag" class="min-h-[40px] px-3 rounded-full border ' + (r.flag ? 'border-gold text-gold bg-gold/10' : 'border-border text-muted bg-surface') + ' font-label text-label-sm inline-flex items-center gap-1">' + M.ic('flag', 'text-[18px]', r.flag) + (r.flag ? 'Reported' : 'Report') + '</button></div>' +
-        '<h2 class="font-headline text-title-md text-on-surface text-balance">' + M.esc(q.q) + '</h2><div class="flex flex-col gap-3">' + opts + '</div>',
+        '<h2 class="font-headline text-title-md text-on-surface text-balance">' + M.esc(q.q) + '</h2>' + (q.img ? '<img src="' + M.esc(q.img) + '" alt="Question image" loading="eager" class="w-full max-h-[260px] object-contain rounded-card bg-white p-1">' : '') + '<div class="flex flex-col gap-3">' + opts + '</div>',
       footer: '<footer class="px-5 pb-6 pt-2 sticky bottom-0 bg-background grid grid-cols-3 gap-3"><button type="button" id="prev" ' + (E.cur ? '' : 'disabled') + ' class="min-h-[52px] rounded-full bg-surface border border-border text-on-surface font-label disabled:opacity-40">Prev</button>' +
         '<button type="button" id="sub" class="min-h-[52px] rounded-full bg-coral text-on-accent font-label">Submit</button><button type="button" id="next" ' + (last ? 'disabled' : '') + ' class="min-h-[52px] rounded-full bg-primary text-on-primary font-label disabled:opacity-40">Next</button></footer>' });
     var bk = M.$('header a[aria-label=Back]'); if (bk) bk.onclick = function (e) { e.preventDefault(); M.confirm('Leave exam?', 'Your timer keeps running. You can resume from Courses until time is up.', 'Leave').then(function (y) { if (y) M.go('courses.html'); }); };

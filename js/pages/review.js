@@ -13,7 +13,7 @@
     }).join('');
     return '<article class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><div class="flex items-center justify-between"><span class="text-label-sm text-muted">Q' + (i + 1) + ' • ' + M.esc(x.t) + (x.flag ? ' • <span class="text-gold">Flagged</span>' : '') + '</span>' +
       '<span class="text-label-sm px-2.5 py-1 rounded-full ' + (ok ? 'bg-success/15 text-success' : 'bg-error/15 text-error') + '">' + (ok ? 'Correct' : miss ? 'Missed' : 'Wrong') + '</span></div>' +
-      '<h3 class="font-title text-title-md text-on-surface">' + M.esc(x.q) + '</h3><div class="flex flex-col gap-2">' + opts + '</div>' +
+      '<h3 class="font-title text-title-md text-on-surface">' + M.esc(x.q) + '</h3>' + (x.img ? '<img src="' + M.esc(x.img) + '" alt="" class="w-full max-h-[240px] object-contain rounded-card bg-white p-1">' : '') + '<div class="flex flex-col gap-2">' + opts + '</div>' +
       '<p class="text-body-md text-muted"><span class="text-on-surface font-label">Why: </span>' + M.esc(x.e) + '</p>' +
       (ok ? '' : '<button type="button" data-ai="' + i + '" class="min-h-[44px] rounded-full bg-primary/15 border border-primary/40 text-primary-soft font-label text-label-lg inline-flex items-center justify-center gap-2">' + M.ic('auto_awesome', 'text-[18px]', true) + 'Explain with AI</button>') + '</article>';
   }

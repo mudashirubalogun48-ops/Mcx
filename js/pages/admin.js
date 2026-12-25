@@ -73,7 +73,7 @@
         var good = arr.map(function (r, i) {
           if (Array.isArray(r)) r = { q: r[1], o: r[2], a: r[3], e: r[4], t: r[5], d: r[6], free: r[7] };
           if (!r || !r.q || !Array.isArray(r.o) || r.o.length !== 4 || !(r.a >= 0 && r.a < 4)) throw new Error('Item ' + (i + 1) + ' is not valid (needs q, 4 options in o, and a = 0 to 3)');
-          return { course: cc, topic: String(r.t || 'General'), q: String(r.q), o: r.o.map(String), a: +r.a, e: String(r.e || ''), d: String(r.d || 'Medium'), free: !!r.free };
+          return { course: cc, topic: String(r.t || 'General'), q: String(r.q), o: r.o.map(String), a: +r.a, e: String(r.e || ''), d: String(r.d || 'Medium'), free: !!r.free, img: r.img ? String(r.img) : null };
         });
         o.className = 'text-body-md text-muted'; o.textContent = 'Importing...';
         for (var i = 0; i < good.length; i += 100) { var r2 = await sb.from('questions').insert(good.slice(i, i + 100)); if (r2.error) throw r2.error; }

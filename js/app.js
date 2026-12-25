@@ -124,7 +124,7 @@
   };
 
   /* ---------- questions and access ---------- */
-  function norm(a) { return { id: a[0], q: a[1], o: a[2], a: a[3], e: a[4], t: a[5], d: a[6], free: !!a[7] }; }
+  function norm(a) { return { id: a[0], q: a[1], o: a[2], a: a[3], e: a[4], t: a[5], d: a[6], free: !!a[7], img: a[8] || '' }; }
   MCX.bank = function (code) {
     var base = (window.MCX_BANK && window.MCX_BANK[code] || []).map(norm);
     var extra = (state.customQ[code] || []);
@@ -139,7 +139,7 @@
   /* ---------- Supabase: accounts, data, access codes ---------- */
   var sb = MCX.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'mcx.auth' } });
   window.MCX_BANK = window.MCX_BANK || {};
-  var QKEY = 'mcx.qc';
+  var QKEY = 'mcx.qc2';
   MCX.email = function (u) { var b = String(CFG.AUTH_EMAIL_BASE).split('@'); return b[0] + '+' + MCX.normUser(u).toLowerCase() + '@' + b[1]; };
   function friendly(e) {
     var m = String(e && e.message || e || '');
@@ -228,12 +228,12 @@
     var sig = uid + '|' + ents.sort().join(','), rows = null;
     try { var c = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (c && c.sig === sig && Date.now() - c.ts < 7200000) rows = c.rows; } catch (e) { }
     if (!rows) {
-      var qr = await sb.from('questions').select('id,course,topic,q,o,a,e,d,free').limit(5000);
+      var qr = await sb.from('questions').select('id,course,topic,q,o,a,e,d,free,img').limit(5000);
       if (qr.error) throw qr.error; rows = qr.data;
       try { localStorage.setItem(QKEY, JSON.stringify({ sig: sig, ts: Date.now(), rows: rows })); } catch (e) { }
     }
     var bank = {}, cmap = {};
-    rows.forEach(function (r) { cmap[r.id] = r.course; (bank[r.course] = bank[r.course] || []).push([r.id, r.q, r.o, r.a, r.e, r.topic, r.d, r.free]); });
+    rows.forEach(function (r) { cmap[r.id] = r.course; (bank[r.course] = bank[r.course] || []).push([r.id, r.q, r.o, r.a, r.e, r.topic, r.d, r.free, r.img]); });
     window.MCX_BANK = bank;
     state.bm = {}; (res[3].data || []).forEach(function (b) { if (cmap[b.question_id]) state.bm[cmap[b.question_id] + ':' + b.question_id] = 1; });
     state.session = true; save();
