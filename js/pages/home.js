@@ -43,8 +43,8 @@
       '<section class="flex flex-col gap-3"><h2 class="font-headline text-title-md text-on-background">Study tools</h2><div class="grid grid-cols-2 gap-3 items-stretch">' +
       tile('courses.html', 'quiz', 'bg-gold', 'border-gold', 'Practice', 'Practise CBT questions') + tile('courses.html?tab=notes', 'menu_book', 'bg-primary', 'border-primary', 'Study', 'Read short notes') +
       tile('helper.html', 'auto_awesome', 'bg-coral', 'border-coral', 'AI Helper', 'Ask anything') + tile('bookmarks.html', 'bookmark', 'bg-success', 'border-success', 'Bookmarks', 'Revisit saved questions') +
-      wide('cgpa.html', 'calculate', 'bg-indigo', 'border-indigo', 'CGPA Calculator', 'Compute semester & cumulative GPA') + wide('timetable.html', 'calendar_month', 'bg-sky', 'border-sky', 'Timetable', "Check today's lectures & venues") +
-      wide('', 'style', 'bg-surface-raised', '', 'Flashcards', 'Quick-fire memory decks', true) + '</div></section>' +
+      wide('cgpa.html', 'calculate', 'bg-indigo', 'border-indigo', 'CGPA Calculator', 'Compute semester & cumulative GPA') +
+      '</div></section>' +
       '<section><article class="p-4 rounded-card bg-surface border border-border flex items-center justify-between gap-3"><div class="flex flex-col gap-1 min-w-0"><div class="flex items-center gap-2"><span class="px-2 py-1 rounded-full bg-gold text-on-accent text-label-sm">Up next</span><span class="text-label-sm text-muted">' + next.units + ' unit' + (next.units === 1 ? '' : 's') + '</span></div>' +
       '<h3 class="font-headline text-title-md text-on-surface truncate">' + next.code + ' — ' + M.esc(next.title) + '</h3></div><a href="cbt-setup.html?course=' + next.code + '" class="shrink-0 min-h-[44px] px-4 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center">Practise</a></article></section>'
   });
