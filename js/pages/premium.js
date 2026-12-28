@@ -22,14 +22,15 @@
   var main = M.page({
     title: 'Premium', back: 'home.html',
     main: '<section class="rounded-card bg-gradient-to-br from-primary to-primary-gradient-end p-5 flex flex-col gap-2"><span class="self-start px-2.5 py-1 rounded-full bg-background/40 text-label-sm text-on-primary inline-flex items-center gap-1">' + M.ic('workspace_premium', 'text-[15px]', true) + (full ? 'Premium active' : 'Free plan') + '</span>' +
-      '<h2 class="font-headline text-headline-md text-on-primary">' + (full ? 'Everything is unlocked' : 'Choose a plan') + '</h2><p class="text-body-md text-on-primary">' + (full ? 'You can practise the full bank for all courses.' : 'You get 10 free questions per course. Unlock the full bank to practise for real.') + '</p></section>' +
+      '<h2 class="font-headline text-headline-md text-on-primary">' + (full ? '🎉 Congratulations! You are unlocked' : 'Choose a plan') + '</h2><p class="text-body-md text-on-primary">' + (full ? 'Premium is active. You can practise the full question bank and read the notes for all your courses.' : 'You get 10 free questions per course. Unlock the full bank to practise for real.') + '</p></section>' +
       (full ? '' : '<section id="plans" class="flex flex-col gap-3">' + plansHtml() + '</section>' +
       '<button type="button" id="buy" class="min-h-[52px] rounded-full bg-gradient-to-r from-primary-gradient-start to-primary-gradient-end text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2">' + M.ic('account_balance', 'text-[20px]', true) + '<span id="buytxt"></span></button>' +
       '<ol class="text-body-md text-muted list-decimal pl-5 flex flex-col gap-1"><li>Choose a plan and tap the button to see the account details.</li><li>Make the transfer, then send your receipt on WhatsApp.</li><li>We reply with your access code. Type it in the box below.</li></ol>') +
+      (full ? '<a href="courses.html" class="min-h-[52px] rounded-full bg-gradient-to-r from-primary-gradient-start to-primary-gradient-end text-on-primary font-label text-label-lg inline-flex items-center justify-center">Start practising</a>' : (
       '<section class="bg-surface border border-border rounded-card p-4 flex flex-col gap-3"><h3 class="font-title text-title-md text-on-surface">Have an access code?</h3>' +
       '<input id="code" autocapitalize="characters" autocomplete="off" placeholder="MCX-XXX-XXXX" class="w-full min-h-[48px] px-4 rounded-md bg-surface-raised border border-border text-on-surface text-body-md uppercase tracking-wider">' +
       '<button type="button" id="redeem" class="min-h-[48px] rounded-full bg-primary text-on-primary font-label text-label-lg">Unlock</button><p id="msg" class="text-label-sm text-muted" hidden></p></section>' +
-      '<p class="text-label-sm text-muted text-center">One code works on up to 3 of your devices.</p>'
+      '<p class="text-label-sm text-muted text-center">One code works on up to 3 of your devices.</p>'))
   });
   function paint() {
     var box = M.$('#plans', main); if (!box) return;
@@ -66,7 +67,7 @@
     } });
   }
   if (buy) buy.onclick = checkout;
-  M.$('#redeem', main).onclick = async function () {
+  if (M.$('#redeem', main)) M.$('#redeem', main).onclick = async function () {
     var m = M.$('#msg', main); m.hidden = false; m.className = 'text-label-sm text-muted'; m.textContent = 'Checking...';
     var r = await M.redeem(M.$('#code', main).value);
     m.hidden = false; m.textContent = r.msg; m.className = 'text-label-sm ' + (r.ok ? 'text-success' : 'text-error');

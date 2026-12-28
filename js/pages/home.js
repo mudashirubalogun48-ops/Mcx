@@ -18,7 +18,7 @@
       '<div><a href="courses.html" class="inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full bg-surface text-on-surface font-label text-label-sm">Start practice' + M.ic('arrow_forward', 'text-[18px]') + '</a></div>') +
     slide(plain, 'menu_book', 'text-primary', 'Quick revision', 'text-primary', 'Study notes', 'text-on-surface', 'Concise PDFs for low-data reading.') +
     slide(plain, 'timer', 'text-coral', 'Real CBT timing', 'text-coral', 'Exam mode', 'text-on-surface', '50 questions in 20 minutes. Learn to manage your time.') +
-    slide('bg-surface border border-gold/50', 'workspace_premium', 'text-gold', 'MCX Premium', 'text-gold', 'Unlock all questions', 'text-on-surface', 'Full past questions and AI explanations.')
+    slide('bg-surface border border-gold/50', 'workspace_premium', 'text-gold', 'MCX Premium', 'text-gold', (M.state.unlocked.all ? '🎉 You are unlocked' : 'Unlock all questions'), 'text-on-surface', (M.state.unlocked.all ? 'Premium is active. Enjoy the full question bank.' : 'Full past questions and AI explanations.'))
 
   var stat = function (l, v, ic, c) { return '<article class="shrink-0 w-[156px] p-4 rounded-card bg-surface border border-border flex flex-col gap-1"><header class="flex items-center justify-between gap-2"><span class="text-label-sm text-muted">' + l + '</span>' + M.ic(ic, 'text-[20px] ' + c) + '</header><p class="font-headline text-headline-lg text-on-surface tabular-nums">' + v + '</p></article>'; };
   var tile = function (href, ic, bg, bd, t, d) {
