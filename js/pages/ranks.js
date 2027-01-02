@@ -1,10 +1,11 @@
 (function () {
   var M = window.MCX, S = M.state, scope = 'week';
-  // Week = Monday 00:00 to Sunday 23:59 Nigeria time (WAT, UTC+1). New week starts every Monday; older points stay in All time.
+  // Week runs from Sunday 9 PM WAT (20:00 UTC) to the next Sunday 9 PM WAT, when winners are announced. Older points stay in All time.
   function weekStart() {
-    var w = new Date(Date.now() + 36e5);               // shift to WAT
-    var day = (w.getUTCDay() + 6) % 7;                  // Mon=0
-    return new Date(Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate() - day) - 36e5);
+    var n = new Date(), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 20, 0, 0));
+    d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+    if (d.getTime() > n.getTime()) d.setUTCDate(d.getUTCDate() - 7);
+    return d;
   }
   async function render() {
     var seg = function (id, l) { return '<button role="tab" aria-selected="' + (scope === id) + '" data-t="' + id + '" class="min-h-[44px] rounded-full font-label text-label-sm ' + (scope === id ? 'bg-primary text-on-primary' : 'text-muted') + '">' + l + '</button>'; };
